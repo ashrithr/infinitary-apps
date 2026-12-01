@@ -605,6 +605,43 @@ describe("Router", () => {
     expect(router.preview("build it", UNCLEAR, placed)?.named).toBeUndefined();
   });
 
+  // A custom connection keeps the server's own model id, which may hold a
+  // slash, under its `fm-custom-<16 hex>` provider.
+  it("serves a model named by its own id when that id holds a slash", () => {
+    const db = openInMemoryDatabase();
+    const custom = "fm-custom-0123456789abcdef";
+    const haiku = { provider: custom, id: "claude/claude-haiku-5-5" };
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings: new SettingsStore(db),
+      quota: fakeQuota({ generatedAt: "now", models: [] }),
+      availableModels: () => [{ provider: "openai-codex", id: "gpt-5.6-luna" }, haiku],
+    });
+    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const byId = router.preview("build it", override("claude/claude-haiku-5-5"), placed);
+    expect(byId?.named).toEqual({ model: "claude/claude-haiku-5-5", served: true });
+    expect(byId?.result.choice).toEqual(haiku);
+    const byKey = router.preview("build it", override(`${custom}/claude/claude-haiku-5-5`), placed);
+    expect(byKey?.named?.served).toBe(true);
+    expect(byKey?.result.choice).toEqual(haiku);
+  });
+
+  it("reads a name as a whole provider key before it reads it as an id", () => {
+    const db = openInMemoryDatabase();
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings: new SettingsStore(db),
+      quota: fakeQuota({ generatedAt: "now", models: [] }),
+      availableModels: () => [
+        { provider: "fm-custom-0123456789abcdef", id: "anthropic-claude/claude-fable-5" },
+        { provider: "anthropic-claude", id: "claude-fable-5" },
+      ],
+    });
+    const placed = { placed: { work: [], samples: [], charges: {} } };
+    const preview = router.preview("build it", override("anthropic-claude/claude-fable-5"), placed);
+    expect(preview?.result.choice).toEqual({ provider: "anthropic-claude", id: "claude-fable-5" });
+  });
+
   it("records a capability skip with the def's own numbers", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);

@@ -19,6 +19,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
   bundledRunbooks,
+  catalogLessRouter,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -1175,6 +1176,25 @@ describe("the task graph (R1)", () => {
     await tick();
     expect(tasks.get(filed.id)?.status).toBe("active");
     expect(tasks.get(filed.id)?.shape?.placement_wait).toBeUndefined();
+  });
+
+  it("starts on a custom connection's model the captain named by an id that holds a slash", async () => {
+    // A custom connection keeps the server's own model id, slash and all,
+    // under its `fm-custom-<16 hex>` provider.
+    const haiku = { provider: "fm-custom-0123456789abcdef", id: "claude/claude-haiku-5-5" };
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks, sessionSpecs } = setup(crewmate, {
+      realRouter: (db) =>
+        catalogLessRouter(db, [{ provider: "openai-codex", id: "gpt-6.1-sol" }, haiku]),
+    });
+    const filed = supervisor.intake.plan({ title: "Trim the log", intent: intentOf("trim it") });
+    tasks.updateFields(filed.id, { model: haiku.id }, "firstmate");
+
+    await supervisor.starts.startQueuedNow(filed.key);
+    await tick();
+    expect(tasks.get(filed.id)?.shape?.placement_wait).toBeUndefined();
+    expect(tasks.get(filed.id)?.status).toBe("active");
+    expect(sessionSpecs).toEqual([expect.objectContaining({ model: haiku })]);
   });
 
   it("runs a named model this Mac's account-less runtime serves when routing placed it on none, and waits for one it lacks", async () => {

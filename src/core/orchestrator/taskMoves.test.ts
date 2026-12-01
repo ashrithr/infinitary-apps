@@ -476,6 +476,34 @@ describe("a started task's move", () => {
     );
   });
 
+  it("moves a started task to a model named by an id that holds a slash", async () => {
+    vi.useRealTimers();
+    // A custom connection keeps the server's own model id under its provider.
+    const haiku = { provider: "fm-custom-0123456789abcdef", id: "claude/claude-haiku-5-5" };
+    const crewmate = fakeCrewmate();
+    const h = setup(crewmate, {
+      realRouter: (db) =>
+        catalogLessRouter(db, [CODEX, haiku], {
+          slotsFor: (model) => (model.id === haiku.id ? ["low"] : ["medium"]),
+        }),
+    });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Fix the meter",
+      intent: intentOf("fix it"),
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    expect(h.sessionSpecs[0]?.model).toEqual(CODEX);
+
+    expect(await h.supervisor.moves.planMove(taskId, haiku.id)).toMatchObject({ choice: haiku });
+    expect(
+      await h.supervisor.moves.planMove(taskId, `${haiku.provider}/${haiku.id}`),
+    ).toMatchObject({ choice: haiku });
+    // Part of an id names no model.
+    expect(await h.supervisor.moves.planMove(taskId, "claude-haiku-5-5")).toEqual({
+      refused: `claude-haiku-5-5 cannot take ${handle(h.tasks.get(taskId))} now, so it stays where it runs.`,
+    });
+  });
+
   it("says on the timeline and the feed when a move between turns cannot reopen the task", async () => {
     const copilot = { provider: "github-copilot", id: "gpt-5.1" };
     const crewmate = fakeCrewmate({ model: copilot });

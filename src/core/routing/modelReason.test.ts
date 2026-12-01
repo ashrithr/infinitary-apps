@@ -116,6 +116,27 @@ describe("modelReasonOf", () => {
     expect(reason?.named).toBeUndefined();
   });
 
+  it("knows a model named by its own id when that id holds a slash", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const decisions = new DecisionStore(db);
+    const haiku = { provider: "fm-custom-0123456789abcdef", id: "claude/claude-haiku-5-5" };
+    const router = new Router({
+      decisions,
+      settings,
+      quota: { latestModels: () => undefined, latest: () => undefined } as unknown as QuotaService,
+      availableModels: () => [haiku],
+    });
+    const named: WorkShape = { kind: "unclear", override_model_id: haiku.id };
+    router.decide("task-1", "do it", named, { placed: { work: [], samples: [], charges: {} } });
+    expect(
+      modelReasonOf(
+        { id: "task-1", model: `${haiku.provider}/${haiku.id}`, shape: named, parentId: null },
+        { decisions, pins: () => settings.getRoutingSettings().pins, keyOf: () => undefined },
+      ),
+    ).toMatchObject({ rule: "R0", named: true });
+  });
+
   it.each(["chore", "retrieval"] as const)("marks a Settings pin above the %s default", (kind) => {
     const { settings, router, reasonOf } = setup();
     settings.setRoutingSettings({

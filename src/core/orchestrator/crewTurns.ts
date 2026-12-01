@@ -7,7 +7,7 @@ import { type ClaudeAccessSource, claudeAccessRefusedText } from "@shared/claude
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
-import { offeringKey } from "@shared/modelSlots";
+import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
   isProviderRefusal,
   refusalWords,
@@ -1663,9 +1663,7 @@ export class CrewTurns {
           served: this.modelName(event.model),
           cause: event.fallback ? "fallback" : "client",
           ...(category ? { category } : {}),
-          named:
-            named !== undefined &&
-            (named.includes("/") ? named === offeringKey(asked) : named === asked.id),
+          named: named !== undefined && namesOffering(named, asked),
         },
         once: `model-unasked:${offeringKey(asked)}:${offeringKey(event.model)}`,
       },

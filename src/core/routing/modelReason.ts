@@ -58,9 +58,7 @@ export function modelReasonOf(
       : {}),
     ...(reviewOf ? { reviewOf } : {}),
     ...(builderProvider && builderProvider !== decision.provider ? { elsewhere: true } : {}),
-    ...(decision.rule === "R0" &&
-    override &&
-    (override.includes("/") ? override === served : override === decision.model)
+    ...(decision.rule === "R0" && override && (override === served || override === decision.model)
       ? { named: true }
       : {}),
     ...(sources.pins().some((pin) => servedModelKey(pin) === served) ? { pinned: true } : {}),

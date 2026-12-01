@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "named-model-id-with-slash",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A model you name by an id that holds a slash now takes the task",
+      "body": "When you named a model from a custom provider by its id, and that id held a slash, the task waited for a computer serving it and never started. It now starts on that model. A full provider and model name still wins when both could match.",
+      "noPicture": "Nothing on screen changes: the task starts on the model you named instead of waiting.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

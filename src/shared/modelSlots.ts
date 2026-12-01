@@ -44,6 +44,17 @@ export function parseOfferingKey(key: string): { provider: string; id: string } 
 }
 
 /**
+ * Whether the name a person gave a model is this offering: its whole
+ * `provider/id` key, or its own id. An id may itself hold a slash, as a
+ * custom connection's or OpenRouter's does, so a slash in the name never
+ * says which of the two it is. Choosing among several offerings, try the
+ * whole key on all of them before the id.
+ */
+export function namesOffering(named: string, model: { provider: string; id: string }): boolean {
+  return named === offeringKey(model) || named === model.id;
+}
+
+/**
  * A single legacy scalar coerces to its one-element array on read; every
  * write after that always persists an array, so this only ever fires
  * against data written before multi-slot shipped.

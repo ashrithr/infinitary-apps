@@ -305,16 +305,17 @@ export class ModelSlots {
 
   /**
    * Every slot the captain placed a named model at, matched as R0 matches
-   * `override_model_id` (`Router.inputFor`): a name with a slash is a whole
-   * offering key, a bare id is that id on any provider. It reads the record,
+   * `override_model_id` (`Router.inputFor`): a whole offering key first,
+   * otherwise that id, slash or none, on any provider. It reads the record,
    * not this computer's pool, since the model may be served only elsewhere.
    */
   namedSlots(model: string): Slot[] {
+    const { assignments } = this.read();
+    const whole = assignments[model];
+    if (whole) return [...whole];
     const slots = new Set<Slot>();
-    for (const [key, placed] of Object.entries(this.read().assignments)) {
-      const matches = model.includes("/") ? key === model : parseOfferingKey(key).id === model;
-      if (matches) for (const slot of placed) slots.add(slot);
-    }
+    for (const [key, placed] of Object.entries(assignments))
+      if (parseOfferingKey(key).id === model) for (const slot of placed) slots.add(slot);
     return [...slots];
   }
 

@@ -23,9 +23,7 @@ describe("the model that took a task its user named one for", () => {
         named: "anthropic/claude-fable-5-1",
         took: "openrouter/anthropic/claude-fable-5-1",
       }),
-    ).toBe(
-      "on openrouter/anthropic/claude-fable-5-1: anthropic/claude-fable-5-1 was not available",
-    );
+    ).toBe("on openrouter/anthropic/claude-fable-5-1");
   });
 
   it("says the named one was not available when another model took it", () => {
@@ -42,6 +40,16 @@ describe("the model that took a task its user named one for", () => {
     // A bare id is not a suffix match.
     expect(namedModelWords({ named: "fable-5-1", took: "anthropic-claude/claude-fable-5-1" })).toBe(
       "on anthropic-claude/claude-fable-5-1: fable-5-1 was not available",
+    );
+  });
+
+  it("matches a custom connection's model by its own id when that id holds a slash", () => {
+    const took = "fm-custom-0123456789abcdef/claude/claude-haiku-5-5";
+    expect(namedModelWords({ named: "claude/claude-haiku-5-5", took })).toBe(`on ${took}`);
+    expect(namedModelWords({ named: took, took })).toBe(`on ${took}`);
+    // Part of an id is still not a match.
+    expect(namedModelWords({ named: "claude-haiku-5-5", took })).toBe(
+      `on ${took}: claude-haiku-5-5 was not available`,
     );
   });
 

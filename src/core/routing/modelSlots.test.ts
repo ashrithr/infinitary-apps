@@ -378,6 +378,23 @@ describe("ModelSlots.namedSlots - a model named as the captain names it", () => 
     expect(slots.namedSlots("xai/gemini-3.6-flash")).toEqual([]);
     expect(slots.namedSlots("gemini-3.6")).toEqual([]);
   });
+
+  it("reads an id that holds a slash as that id on any provider", () => {
+    const custom = "fm-custom-0123456789abcdef";
+    const { slots } = build([
+      {
+        accountId: "acct-custom",
+        accountLabel: "my connection",
+        providerId: custom,
+        models: [{ provider: custom, id: "claude/claude-haiku-5-5" }],
+      },
+    ]);
+    slots.reconcile();
+    slots.setSlotMembership(`${custom}/claude/claude-haiku-5-5`, "premium", true);
+    expect(slots.namedSlots(`${custom}/claude/claude-haiku-5-5`)).toEqual(["premium"]);
+    expect(slots.namedSlots("claude/claude-haiku-5-5")).toEqual(["premium"]);
+    expect(slots.namedSlots("claude-haiku-5-5")).toEqual([]);
+  });
 });
 
 describe("ModelSlots.reset - both grains", () => {
