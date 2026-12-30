@@ -3,6 +3,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { pagerAt, shownCard, stageAtRest } from "./stack";
@@ -122,7 +123,7 @@ test("the open cards stand by date in the list, the stack and after a restart", 
     await test.step("with nothing chosen the most urgent card stands first", async () => {
       await viewSwitch(page, "list").click();
       await expect(titles(page)).toHaveText(URGENT_FIRST);
-      await expect(sortMenu(page)).toHaveText("Most urgent first");
+      await expect(sortMenu(page)).toHaveText(m.uiCardListSortUrgent());
     });
 
     await test.step("each order moves the rows, and the lit card stays lit", async () => {
@@ -130,10 +131,10 @@ test("the open cards stand by date in the list, the stack and after a restart", 
       await page.keyboard.press("ArrowDown");
       await expect(litTitle(page)).toHaveText(RATE);
       for (const [order, rows] of [
-        ["Newest first", NEWEST_FIRST],
-        ["Oldest first", OLDEST_FIRST],
-        ["Most urgent first", URGENT_FIRST],
-        ["Newest first", NEWEST_FIRST],
+        [m.uiCardListSortNewest(), NEWEST_FIRST],
+        [m.uiCardListSortOldest(), OLDEST_FIRST],
+        [m.uiCardListSortUrgent(), URGENT_FIRST],
+        [m.uiCardListSortNewest(), NEWEST_FIRST],
       ] as const) {
         await sortBy(page, order);
         await expect(titles(page)).toHaveText(rows);
@@ -145,7 +146,8 @@ test("the open cards stand by date in the list, the stack and after a restart", 
       await pressWindowKey(app, "u", ["meta", "shift"]);
       await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
       for (const [step, title] of [RATE, GUIDE, SPEED, PAYMENTS, DOCS].entries()) {
-        if (step > 0) await page.getByRole("button", { name: "Next card", exact: true }).click();
+        if (step > 0)
+          await page.getByRole("button", { name: m.uiCardStackNext(), exact: true }).click();
         await expect(shownCard(page, title)).toBeVisible();
         await expect(pagerAt(page, NEWEST_FIRST.indexOf(title) + 1, 5)).toBeVisible();
         await stageAtRest(page);
@@ -154,7 +156,7 @@ test("the open cards stand by date in the list, the stack and after a restart", 
 
     await test.step("the key still puts every card aside and brings them back, in the order chosen", async () => {
       await pressWindowKey(app, "m", ["meta", "alt", "shift"]);
-      await expect(putAsideMenu(page)).toHaveText("5 put aside");
+      await expect(putAsideMenu(page)).toHaveText(m.uiCardListAside({ count: 5 }));
       await expect.poll(() => asideAtCore(page)).toBe(5);
       await pressWindowKey(app, "m", ["meta", "alt", "shift"]);
       await expect(putAsideMenu(page)).toHaveCount(0);
@@ -169,8 +171,8 @@ test("the open cards stand by date in the list, the stack and after a restart", 
   const second = await launchApp({ userDataDir, withMockProvider: true });
   try {
     await expect(titles(second.page)).toHaveText(NEWEST_FIRST);
-    await expect(sortMenu(second.page)).toHaveText("Newest first");
-    await sortBy(second.page, "Most urgent first");
+    await expect(sortMenu(second.page)).toHaveText(m.uiCardListSortNewest());
+    await sortBy(second.page, m.uiCardListSortUrgent());
   } finally {
     await second.close();
   }
@@ -178,7 +180,7 @@ test("the open cards stand by date in the list, the stack and after a restart", 
   const third = await launchApp({ userDataDir, withMockProvider: true });
   try {
     await expect(titles(third.page)).toHaveText(URGENT_FIRST);
-    await expect(sortMenu(third.page)).toHaveText("Most urgent first");
+    await expect(sortMenu(third.page)).toHaveText(m.uiCardListSortUrgent());
   } finally {
     await third.close();
   }
@@ -197,12 +199,16 @@ test("cards put aside come back from the list, the stack and an empty stage", as
     await expect(titles(page)).toHaveText(URGENT_FIRST);
 
     await test.step("a row's Bring back returns that card to its place, and the list stays", async () => {
-      await fold(page).getByRole("button", { name: "2 put aside" }).click();
-      const back = fold(page).getByRole("button", { name: "Bring back", exact: true });
+      await fold(page)
+        .getByRole("button", { name: m.uiCardListAside({ count: 2 }) })
+        .click();
+      const back = fold(page).getByRole("button", { name: m.uiCardBringBack(), exact: true });
       await back.and(page.locator("[data-list-bring-back]")).nth(1).click();
       await expect(titles(page)).toHaveText([PAYMENTS, RATE, GUIDE, COLORS, SPEED, DOCS]);
       await expect(litTitle(page)).toHaveText(PAYMENTS);
-      await expect(fold(page).getByRole("button", { name: "1 put aside" })).toBeVisible();
+      await expect(
+        fold(page).getByRole("button", { name: m.uiCardListAside({ count: 1 }) }),
+      ).toBeVisible();
       await expect.poll(() => asideAtCore(page)).toBe(1);
 
       // The next card's button took the keyboard.
@@ -217,7 +223,7 @@ test("cards put aside come back from the list, the stack and an empty stage", as
       await expect(titles(page)).toHaveCount(6);
       await pressWindowKey(app, "m", ["meta", "shift"]);
       await expect(titles(page)).toHaveCount(5);
-      await fold(page).getByRole("button", { name: "Bring all back" }).click();
+      await fold(page).getByRole("button", { name: m.uiCardBringAllBack() }).click();
       await expect(titles(page)).toHaveText(EVERY);
       await expect.poll(() => asideAtCore(page)).toBe(0);
     });
@@ -225,23 +231,23 @@ test("cards put aside come back from the list, the stack and an empty stage", as
     await test.step("on an empty stage the menu brings back one card, and beside that card the rest", async () => {
       await list(page).locator("[data-card-list-put-all-aside]").click();
       await expect(list(page)).toHaveCount(0);
-      await expect(putAsideMenu(page)).toHaveText("7 put aside");
+      await expect(putAsideMenu(page)).toHaveText(m.uiCardListAside({ count: 7 }));
       await putAsideMenu(page).click();
       await item(page, COLORS).click();
       await expect(shownCard(page, COLORS)).toBeVisible();
       await stageAtRest(page);
-      await expect(putAsideMenu(page)).toHaveText("6 put aside");
+      await expect(putAsideMenu(page)).toHaveText(m.uiCardListAside({ count: 6 }));
       await putAsideMenu(page).click();
-      await item(page, "Bring all back").click();
+      await item(page, m.uiCardBringAllBack()).click();
       await expect(titles(page)).toHaveText(EVERY);
       await expect(putAsideMenu(page)).toHaveCount(0);
     });
 
     await test.step("on an empty stage the menu brings back every card", async () => {
       await list(page).locator("[data-card-list-put-all-aside]").click();
-      await expect(putAsideMenu(page)).toHaveText("7 put aside");
+      await expect(putAsideMenu(page)).toHaveText(m.uiCardListAside({ count: 7 }));
       await putAsideMenu(page).click();
-      await item(page, "Bring all back").click();
+      await item(page, m.uiCardBringAllBack()).click();
       await expect(titles(page)).toHaveText(EVERY);
       await expect.poll(() => asideAtCore(page)).toBe(0);
     });
