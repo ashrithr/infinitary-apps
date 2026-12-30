@@ -199,11 +199,18 @@ test("cards put aside come back from the list, the stack and an empty stage", as
     await expect(titles(page)).toHaveText(URGENT_FIRST);
 
     await test.step("a row's Bring back returns that card to its place, and the list stays", async () => {
-      await fold(page)
-        .getByRole("button", { name: m.uiCardListAside({ count: 2 }) })
-        .click();
       const back = fold(page).getByRole("button", { name: m.uiCardBringBack(), exact: true });
-      await back.and(page.locator("[data-list-bring-back]")).nth(1).click();
+      // By keys alone: Tab from the rows to the fold, past Bring all back and the first row.
+      await expect(list(page).getByRole("listbox")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        fold(page).getByRole("button", { name: m.uiCardListAside({ count: 2 }) }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(back).toHaveCount(2);
+      for (let stop = 0; stop < 5; stop++) await page.keyboard.press("Tab");
+      await expect(back.nth(1)).toBeFocused();
+      await page.keyboard.press("Enter");
       await expect(titles(page)).toHaveText([PAYMENTS, RATE, GUIDE, COLORS, SPEED, DOCS]);
       await expect(litTitle(page)).toHaveText(PAYMENTS);
       await expect(
@@ -213,7 +220,7 @@ test("cards put aside come back from the list, the stack and an empty stage", as
 
       // The next card's button took the keyboard.
       await expect(back).toBeFocused();
-      await page.keyboard.press("Enter");
+      await back.click();
       await expect(titles(page)).toHaveText(EVERY);
       await expect(fold(page)).toHaveCount(0);
     });
@@ -223,7 +230,11 @@ test("cards put aside come back from the list, the stack and an empty stage", as
       await expect(titles(page)).toHaveCount(6);
       await pressWindowKey(app, "m", ["meta", "shift"]);
       await expect(titles(page)).toHaveCount(5);
-      await fold(page).getByRole("button", { name: m.uiCardBringAllBack() }).click();
+      await expect(list(page).getByRole("listbox")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      await expect(fold(page).getByRole("button", { name: m.uiCardBringAllBack() })).toBeFocused();
+      await page.keyboard.press("Enter");
       await expect(titles(page)).toHaveText(EVERY);
       await expect.poll(() => asideAtCore(page)).toBe(0);
     });

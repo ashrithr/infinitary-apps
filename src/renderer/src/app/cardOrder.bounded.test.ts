@@ -99,18 +99,24 @@ it("keeps every small stack whole, in the order chosen, with the entry being rea
     for (const kinds of kindLists(length))
       for (const records of [[], [RECORD]])
         for (const from of ORDERS) {
-          const home = kinds.map(cardOf);
+          // What the home sent, in its own order: the window is handed other lists, so a sort
+          // that moves the list it was given shows against this one.
+          const home: readonly Card[] = kinds.map(cardOf);
+          const sent = () => kinds.map(cardOf);
           resetShell();
           sortCards(from);
           useShellStore.setState({ records });
-          state().applyCards(home.slice(0, -1));
+          state().applyCards(sent().slice(0, -1));
           const start = state();
           const before = stackOf(start);
           for (let reading = 0; reading < Math.max(1, before.length); reading++) {
             const read = before[reading]?.id;
             for (const to of ORDERS) {
-              useShellStore.setState({ ...start, cardIndex: reading }, true);
-              state().applyCards(home);
+              useShellStore.setState(
+                { ...start, cards: [...start.cards], cardIndex: reading },
+                true,
+              );
+              state().applyCards(sent());
               const said = JSON.stringify({ kinds, records, from, to, reading });
               expect(broken(home, records, from), said).toBeNull();
               if (read) expect(shownEntry(state())?.id, said).toBe(read);
