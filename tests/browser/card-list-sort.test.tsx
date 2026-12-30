@@ -11,8 +11,9 @@ import { openSize, openWindow } from "./window";
 /**
  * The sort menu in the card list's title bar, from the keyboard (the ask to
  * sort the open cards by date): the list opens with the most urgent first, a
- * pick stands the rows by date with the same row lit, the choice is saved, and
- * a card that arrives later takes its place by date.
+ * pick stands the rows by date with the same row lit, the choice is saved, a
+ * card that arrives later takes its place by date, and a choice that cannot be
+ * saved says so (primitives/predicted-changes.md).
  */
 
 const URGENT = "Which payment methods should the first release take?";
@@ -36,6 +37,7 @@ const titles = () =>
 const litTitle = () =>
   list()?.querySelector('[role="option"][aria-selected="true"] [data-list-row-title]')?.textContent;
 const trigger = () => list()?.querySelector<HTMLButtonElement>("[data-card-list-sort] button");
+const refusal = () => list()?.querySelector('[role="alert"]')?.textContent;
 const focusedChoice = () =>
   document.activeElement?.getAttribute("role") === "menuitemradio"
     ? {
@@ -98,6 +100,34 @@ test("the card list's sort menu stands the cards by date from the keyboard", asy
   await userEvent.keyboard("{ArrowDown}{Enter}");
   await expect.poll(titles).toEqual([CALM, SOON, URGENT, arrived, LATE]);
   expect(litTitle()).toBe(URGENT);
+  await expect.poll(() => saved.cardOrder).toBe("oldest");
+
+  // Section: a choice the home cannot save puts the old order back and says why under the menu.
+  const full = "There is no room left on this disk.";
+  let room = false;
+  bridge.answer("inf:settings:appearance:set", (appearance) => {
+    if (!room) throw new Error(full);
+    saved = appearance;
+    return saved;
+  });
+  const chooseNewest = async () => {
+    await expect.poll(() => document.querySelector('[role="menu"]')).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(focusedChoice).toEqual({ words: "Oldest first", checked: "true" });
+    await userEvent.keyboard("{ArrowUp}{Enter}");
+  };
+  expect(refusal()).toBeUndefined();
+  await chooseNewest();
+  await expect.poll(refusal).toBe(`Could not save this setting: ${full}`);
+  expect(titles()).toEqual([CALM, SOON, URGENT, arrived, LATE]);
+  expect(trigger()?.textContent).toBe("Oldest first");
+
+  // Section: chosen again once it can be saved, the order holds and the words go.
+  room = true;
+  await chooseNewest();
+  await expect.poll(titles).toEqual([LATE, arrived, URGENT, SOON, CALM]);
+  await expect.poll(refusal).toBeUndefined();
+  expect(saved.cardOrder).toBe("newest");
 
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

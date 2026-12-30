@@ -107,7 +107,6 @@ import {
   stackOf,
   unreadAround,
 } from "../stack";
-import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
@@ -128,6 +127,7 @@ import {
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import { PutAsideMenu } from "./PutAsideMenu";
 import type { StackedCardProps } from "./StackedCard";
+import { useCardsPutAside } from "./useCardsPutAside";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import {
   CARD_COLUMN,
@@ -338,8 +338,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const openListRow = useShellStore((s) => s.openListRow);
   const focusCard = useShellStore((s) => s.focusCard);
   const pressNote = useShellStore((s) => s.pressNote);
-  const letThroughCardIds = useShellStore((s) => s.letThroughCardIds);
-  const letThroughFocus = useShellStore((s) => s.letThroughFocus);
+  const cardsAside = useCardsPutAside();
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
@@ -1404,12 +1403,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       ? CARD_SIZES.full
       : CARD_SIZES.wide;
   const lines =
-    listView || listPlace
-      ? listLines(
-          { cards, heldBackCardIds, records },
-          cardsPutAside({ cards, letThroughCardIds, letThroughFocus }),
-        )
-      : null;
+    listView || listPlace ? listLines({ cards, heldBackCardIds, records }, cardsAside) : null;
   const workingIds = lines
     ? [...lines.entries, ...lines.aside]
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))

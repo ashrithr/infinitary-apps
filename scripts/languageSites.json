@@ -361,6 +361,7 @@
           "ar-XB home/card-list-keys",
           "ar-XB home/card-list-sort",
           "ar-XB home/cards-bring-back",
+          "ar-XB home/put-aside-project-focus",
           "ar-XB home/card-list-room",
           "ar-XB home/card-list-short",
           "ar-XB home/card-maximize-keys",
@@ -399,6 +400,7 @@
           "pl home/card-list-keys",
           "pl home/card-list-sort",
           "pl home/cards-bring-back",
+          "pl home/put-aside-project-focus",
           "pl home/card-list-room",
           "pl home/card-list-short",
           "pl home/card-maximize-keys",
@@ -895,6 +897,14 @@
       },
       {
         "on": [
+          "ar-XB home/put-aside-project-focus",
+          "en-XA home/put-aside-project-focus",
+          "pl home/put-aside-project-focus"
+        ],
+        "issues": ["data-pf-count vertical overflow"]
+      },
+      {
+        "on": [
           "ar-XB home/quiet-messages-dark",
           "ar-XB home/quiet-messages-light",
           "en-XA home/quiet-messages-dark",
@@ -1260,6 +1270,7 @@
           "en-XA home/card-list-keys",
           "en-XA home/card-list-sort",
           "en-XA home/cards-bring-back",
+          "en-XA home/put-aside-project-focus",
           "en-XA home/card-maximize-keys",
           "en-XA home/card-maximize-wide",
           "en-XA home/card-overlay-call-elsewhere",

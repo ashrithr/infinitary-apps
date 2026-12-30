@@ -69,6 +69,8 @@ const QUICK_WIDTH = 28 * 2 + 4;
 const ASIDE_ROWS_SHOWN = 4;
 /** The "N put aside" line that folds and opens them. */
 const ASIDE_LINE_HEIGHT = 36;
+/** Why the order was not kept: two lines of `--text-sm` under the head. */
+const REFUSAL_HEIGHT = 44;
 /** Above and below the waiting rows, `--space-1`: a number, so the rows' least room can count it. */
 const ROWS_PADDING = 4;
 /** The whole surface's cap: it never reaches over the pager under it. */
@@ -182,6 +184,9 @@ export function CardList({
   onBringAllBack,
 }: CardListProps) {
   const off = useShellStore((s) => offWords(s.thisMac));
+  const refusal = useShellStore((s) =>
+    s.appearanceError?.choice === "cardOrder" ? s.appearanceError.message : undefined,
+  );
   const listRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLDivElement>(null);
   const [asideOpen, setAsideOpen] = useState(false);
@@ -196,6 +201,7 @@ export function CardList({
   const foldLine = aside.length > 0 ? ASIDE_LINE_HEIGHT + 1 : 0;
   const foldHeight =
     foldLine + (asideOpen ? Math.min(aside.length, ASIDE_ROWS_SHOWN) * ROW_HEIGHT : 0);
+  const refusalHeight = refusal ? REFUSAL_HEIGHT : 0;
 
   // The list takes the keyboard as it comes forward, unless something
   // outside the stage holds it (the message box, a panel).
@@ -294,6 +300,7 @@ export function CardList({
       >
         <div style={SPAN_ALL}>
           <CardListHead minimizeAllKeys={minimizeAllKeys} onPutAllAside={onPutAllAside} />
+          {refusal && <SortRefusal words={refusal} />}
         </div>
         <div
           ref={listRef}
@@ -309,7 +316,7 @@ export function CardList({
           style={{
             ...ROWS_OF_COLUMNS,
             boxSizing: "border-box",
-            maxHeight: `max(${waitingLeast}px, calc(${ROOM_UNDER_HEAD} - ${foldHeight}px))`,
+            maxHeight: `max(${waitingLeast}px, calc(${ROOM_UNDER_HEAD} - ${refusalHeight + foldHeight}px))`,
             ...SCROLLS_DOWN_ONLY,
             outline: "none",
             padding: `${ROWS_PADDING}px 0`,
@@ -395,7 +402,7 @@ export function CardList({
                 data-card-list-aside-rows=""
                 style={{
                   ...ROWS_OF_COLUMNS,
-                  maxHeight: `clamp(${ROW_HEIGHT}px, calc(${ROOM_UNDER_HEAD} - ${waitingLeast + foldLine}px), ${ASIDE_ROWS_SHOWN * ROW_HEIGHT}px)`,
+                  maxHeight: `clamp(${ROW_HEIGHT}px, calc(${ROOM_UNDER_HEAD} - ${refusalHeight + waitingLeast + foldLine}px), ${ASIDE_ROWS_SHOWN * ROW_HEIGHT}px)`,
                   ...SCROLLS_DOWN_ONLY,
                 }}
               >
@@ -572,7 +579,7 @@ const ellipsis: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-export function CardListHead({
+function CardListHead({
   minimizeAllKeys,
   onPutAllAside,
 }: {
@@ -631,6 +638,42 @@ export function CardListHead({
           {minusIcon}
         </svg>
       </IconButton>
+    </div>
+  );
+}
+
+/** Why the order chosen was not kept, under the sort menu until it is chosen again. */
+function SortRefusal({ words }: { words: string }) {
+  const rest = useRestLabel(words, { fact: true });
+  return (
+    <div
+      role="alert"
+      data-card-list-sort-error=""
+      style={{
+        boxSizing: "border-box",
+        display: "flex",
+        alignItems: "center",
+        height: REFUSAL_HEIGHT,
+        padding: "0 20px",
+        borderBottom: "1px solid var(--line-1)",
+        color: "var(--danger)",
+        fontSize: "var(--text-sm)",
+        lineHeight: 1.35,
+      }}
+    >
+      <span
+        {...rest}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: words cut short are read whole on rest, by the keyboard too
+        tabIndex={0}
+        style={{
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          WebkitLineClamp: 2,
+          overflow: "hidden",
+        }}
+      >
+        {words}
+      </span>
     </div>
   );
 }

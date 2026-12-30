@@ -601,6 +601,7 @@ its pager,
 the list and the commands that step through them all read one order.
 Cards of one moment keep the core's order between them, and the entries the captain opened (`records`) stay in front of the cards under every order.
 A change of order keeps the entry being read, or the lit row, the shown one and moves only its place (`cardsReordered`); a card that arrives takes its place by date and moves nothing in front.
+A choice that cannot be saved puts the old order back, and a line under the list's head says why until the next choice.
 `cardOrder.bounded.test.ts` runs every list of up to four cards through those rules.
 The phones show the core's order.
 
@@ -616,6 +617,13 @@ A card put aside comes back from wherever the window shows that it is away:
 - On an empty stage the same menu stands in the pager's place, where Bring all back carries `cards.minimize-all`'s key, since only there does the key bring cards back.
 
 All three read `cardsPutAside`, so cards the project focus holds back are neither listed nor brought back.
+`stage/useCardsPutAside.ts` reads it again as the focus or the task board changes, since either can change which cards those are while no card does.
+A card brought back leaves the entry in front where it is,
+even a card that declares `holdsPlace` (`docs/card-threads.md`),
+whose claim is for its arrival;
+only a press that opens the card,
+or an empty stage,
+brings it up.
 In a view with changes off the buttons stay, dimmed, and say why (`offWords`).
 The phone layout, the card overlay and the conversation draw none of them.
 
