@@ -1,0 +1,41 @@
+{
+  "entries": [
+    {
+      "id": "card-list-date-order",
+      "kind": "feature",
+      "title": "Sort your open cards by date",
+      "body": "The list of open cards has a menu in its title bar with three orders: most urgent first, as before, newest first, or oldest first. The stack of cards follows the same order, and the app remembers your choice. You can also ask your first mate to change it.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-list-date-order-dark.webp",
+        "light": "card-list-date-order-light.webp",
+        "alt": "The list of open cards sorted newest first, with the menu in its title bar open on Most urgent first, Newest first and Oldest first"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "cards-bring-back",
+      "kind": "feature",
+      "title": "Bring back the cards you put aside with a button",
+      "body": "In the list of open cards, the cards you put aside have a Bring all back button, and each one has its own Bring back button that returns it without opening it. When the list is not showing, a small count such as “2 put aside” stands beside the view switch, or above the message box when no card is open: press it to bring back one card or all of them. The keyboard shortcut works as before.",
+      "area": "cards",
+      "picture": {
+        "dark": "cards-bring-back-dark.webp",
+        "light": "cards-bring-back-light.webp",
+        "alt": "The list of open cards with two cards put aside at its foot, a Bring all back button above them and a Bring back button on each"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -5,6 +5,7 @@ import type { SavedOwnTheme } from "@shared/ownColorThemes";
 import type { OwnListRemoval } from "@shared/ownList";
 import {
   type Appearance,
+  type CardOrder,
   type CardView,
   type CrewGrouping,
   type CrewLabels,
@@ -22,6 +23,7 @@ import type { UsageWrappedSaved } from "@shared/wrappedPicture";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { SettingSave } from "../settings/settingSave";
 import { forgetConversationVisit } from "./conversationVisit";
+import { cardsReordered } from "./predictedCards";
 import { LIST_LEAST, sideBySide, stackOf } from "./stack";
 import { moveTo } from "./stackActions";
 import { columnChange } from "./stage/viewColumns";
@@ -67,6 +69,8 @@ export type AppearanceSlice = {
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
+  /** The order the open cards stand in (docs/renderer.md, "The cards' order"). */
+  cardOrder: CardOrder;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
   /**
@@ -127,6 +131,7 @@ export type AppearanceSlice = {
   setCrewLabels: (labels: CrewLabels) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
+  setCardOrder: (order: CardOrder) => void;
   setSideBySideViews: (on: boolean) => void;
   setPrivateDetailsShown: (shown: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
@@ -159,6 +164,7 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
     cardView: overlay || stackOnly ? "stack" : (appearance.cardView ?? "stack"),
+    cardOrder: appearance.cardOrder ?? "urgency",
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
     privateDetailsShown: appearance.privateDetailsShown ?? false,
     ambientMusic: appearance.ambientMusic ?? false,
@@ -245,6 +251,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         // has no cardView difference, so it cannot close a later conversation.
         if (lookLoaded && change.cardView)
           Object.assign(change, switchCardView(s, change.cardView));
+        if (change.cardOrder) Object.assign(change, cardsReordered(s, change.cardOrder));
         lookLoaded = true;
       }
       if (Object.keys(change).length > 0) set(change);
@@ -286,6 +293,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewLabels: s.crewLabels,
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
+        cardOrder: s.cardOrder,
         sideBySideViews: s.sideBySideViews,
         ...(s.privateDetailsShown ? { privateDetailsShown: true } : {}),
         ambientMusic: s.ambientMusic,
@@ -317,6 +325,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
     cardView: "stack",
+    cardOrder: "urgency",
     sideBySideViews: true,
     privateDetailsShown: false,
     ambientMusic: false,
@@ -398,6 +407,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCardView: (cardView) => {
       set(switchCardView(get(), cardView));
       saveAppearance("cardView", { cardView });
+    },
+    setCardOrder: (cardOrder) => {
+      set(cardsReordered(get(), cardOrder));
+      saveAppearance("cardOrder", { cardOrder });
     },
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });

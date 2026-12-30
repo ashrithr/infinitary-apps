@@ -168,6 +168,7 @@ export const PANEL_CHANGES = {
   "crew-grouping": true,
   "side-by-side-views": true,
   "card-view": true,
+  "card-order": true,
   "ambient-music": true,
   // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
   "ambient-own-style": true,

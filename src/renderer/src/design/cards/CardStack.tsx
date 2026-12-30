@@ -54,6 +54,9 @@ export type CardViewSwitch = {
   onScreen?: readonly CardStageView[];
 };
 
+/** The air between the room a card may take and the pager's lane under it, px. */
+export const PAGER_GAP = 10;
+
 /**
  * Whether the stack draws its lane under the card: the pager's, for two or
  * more entries, or the view switch's. A maximized card stops short of that
@@ -232,6 +235,8 @@ export type CardStackProps = {
   envelopeHeight?: string;
   /** The switch between the stage's views, hung left of the pager. */
   viewSwitch?: CardViewSwitch | undefined;
+  /** What brings back the cards put aside, before the switch while the stack is in front; the list folds them itself. */
+  putAside?: React.ReactNode;
   /** Whether the stack may draw its lane; the phone layout keeps its pager beside the message box. */
   lane?: boolean;
   /** The view this pager sits under; in columns it sits under the stack. */
@@ -259,6 +264,7 @@ export function CardStack({
   style,
   envelopeHeight,
   viewSwitch,
+  putAside,
   lane = true,
   pagerView = "stack",
 }: CardStackProps) {
@@ -293,7 +299,7 @@ export function CardStack({
           style={{
             display: "flex",
             justifyContent: "center",
-            marginTop: 10,
+            marginTop: PAGER_GAP,
             position: envelopeHeight ? "absolute" : undefined,
             top: envelopeHeight ? "100%" : undefined,
             width: "100%",
@@ -318,8 +324,11 @@ export function CardStack({
                   right: "100%",
                   marginInlineEnd: "var(--space-2)",
                   display: "inline-flex",
+                  alignItems: "center",
+                  gap: "var(--space-2)",
                 }}
               >
+                {pagerView === "stack" && putAside}
                 <ViewSegments viewSwitch={viewSwitch} />
               </span>
             )}

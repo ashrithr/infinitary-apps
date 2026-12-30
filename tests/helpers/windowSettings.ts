@@ -8,6 +8,7 @@ import { vi } from "vitest";
 export type WindowSettings = {
   appearance: Appearance;
   followsCardView?: boolean;
+  sortsCards?: boolean;
   layout?: Layout;
   reminders?: boolean;
   dictation?: DictationSettings;
@@ -44,6 +45,7 @@ export function playSettingsWindow(core: Core, deviceId: string, own: WindowSett
       const supported =
         change === "window-asks" ||
         (own.followsCardView && change === "card-view-follows") ||
+        (own.sortsCards && change === "card-order") ||
         (own.dictation && change === "window-dictation");
       if (to !== deviceId || channel !== "inf:view:ask" || !supported || !one) return false;
       void answerWindowAsk(

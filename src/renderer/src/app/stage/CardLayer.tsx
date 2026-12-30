@@ -2,7 +2,7 @@ import { cardCornerOf } from "@shared/cardLeave";
 import { cardShareable } from "@shared/cardLinks";
 import { placeKey } from "@shared/cardNotes";
 import { isDrawingSource, withDrawingFaces } from "@shared/cardPictures";
-import { cardTakesReplies } from "@shared/cards";
+import { type Card, cardTakesReplies } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { TOP_BAR_HEIGHT } from "@shared/macWindowButtons";
 import type { FramePicture } from "@shared/plugins/bridge";
@@ -126,6 +126,7 @@ import {
   type ViewFacts,
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
+import { PutAsideMenu } from "./PutAsideMenu";
 import type { StackedCardProps } from "./StackedCard";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import {
@@ -239,6 +240,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const conversationKeys = useCommandKeys("firstmate.reply");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
+  const returnCard = useShellStore((s) => s.returnCard);
+  const bringBackEveryCard = useShellStore((s) => s.bringBackEveryCard);
   const cards = useShellStore((s) => s.cards);
   const replyNotes = useShellStore((s) => s.replyNotes);
   const entrancesReady = useShellStore((s) => s.cardsSnapshotLoaded);
@@ -1456,6 +1459,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             transition: DEPTH_EASE,
           }
         : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
+  // What a row's own controls do, the same in the resting list and the list's column.
+  const listSteps = {
+    onPutAside: (entry: StackEntry) =>
+      isHeldEntry(entry) ? closeHeldEntry(entry.id) : closeCard(entry.id, entry),
+    onPutAllAside: putEveryCardAside,
+    onDone: (row: Card) => void pressNote(row.id, row),
+    onBringBack: (row: Card) => void focusCard(row.id),
+    onReturn: (row: Card) => returnCard(row.id),
+    onBringAllBack: bringBackEveryCard,
+  };
   // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`):
   // a guard reached from inside the layer passes focus to the card's far end,
   // and one reached from a side panel beside it to its own near end.
@@ -1513,13 +1526,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               lightListRow(row);
               focusColumn("stack");
             }}
-            onPutAside={(entry) => {
-              if (isHeldEntry(entry)) closeHeldEntry(entry.id);
-              else closeCard(entry.id, entry);
-            }}
-            onPutAllAside={putEveryCardAside}
-            onDone={(row) => void pressNote(row.id, row)}
-            onBringBack={(row) => void focusCard(row.id)}
+            {...listSteps}
           />
         </div>
       )}
@@ -1589,6 +1596,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           nextKeys={nextKeys}
           newKeys={newKeys}
           viewSwitch={viewSwitch}
+          // The list's column folds the cards put aside at its own foot.
+          putAside={listPlace ? undefined : <PutAsideMenu />}
           pagerView={conversationOn ? "conversation" : listing ? "list" : "stack"}
         >
           {lines && card && !sideColumns && (
@@ -1604,13 +1613,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 minimizeAllKeys={minimizeAllKeys}
                 onLight={lightListRow}
                 onOpen={openListRow}
-                onPutAside={(entry) => {
-                  if (isHeldEntry(entry)) closeHeldEntry(entry.id);
-                  else closeCard(entry.id, entry);
-                }}
-                onPutAllAside={putEveryCardAside}
-                onDone={(row) => void pressNote(row.id, row)}
-                onBringBack={(row) => void focusCard(row.id)}
+                {...listSteps}
               />
             </div>
           )}

@@ -50,6 +50,7 @@ import {
 } from "@shared/windowAsks";
 import { addedPrivateSite } from "../browser/privateSites";
 import { keepSeveralTimes } from "../connection/automationCompatibility";
+import { CARD_ORDER } from "../connection/cardCompatibility";
 import { contractChange } from "../connection/contractChanges";
 import type { CoreServices } from "../coreServices";
 import { unstepped } from "../freeze/passSteps";
@@ -103,9 +104,16 @@ const FIRST_MATE_TRAILS: ReadonlySet<ActionName> = new Set([
   "show-card",
   "card-aside",
   "card-view",
+  "card-order",
   "call-end",
 ]);
-const CARD_VIEW_FOLLOWS = contractChange("card-view-follows");
+/** What a named window needs before the first mate changes how it shows its cards. */
+// i18n-exempt: app_change refusals for the first mate, never shown
+const WINDOW_NEEDS: { readonly [N in ActionName]?: { change: string; shows: string } } = {
+  // Older windows save the view without showing it over an open conversation (docs/view.md).
+  "card-view": { change: contractChange("card-view-follows"), shows: "card view can be switched" },
+  "card-order": { change: CARD_ORDER, shows: "cards can be sorted" },
+};
 
 /** The catalog lines a request runs for this actor, which `createCoreDispatcher` orders. */
 export function catalogLines(channel: CoreInvokeChannel, actor: ActionActor): ActionName[] {
@@ -185,6 +193,7 @@ export function createCatalogDispatch({
         : actor.kind === "captain"
           ? (actor.window?.action as ActionName | undefined)
           : undefined;
+    const needs = windowAction && WINDOW_NEEDS[windowAction];
     // A window sets only the fields this request sets (`ActionLine.sets`),
     // each with the value the first mate read (`changes`), and refuses when
     // one moved there to another value since; it answers its own value from
@@ -199,13 +208,11 @@ export function createCatalogDispatch({
               asked,
               callArgs,
               asked === channel ? changes : undefined,
-              windowAction === "card-view"
-                ? {
-                    change: CARD_VIEW_FOLLOWS,
-                    // i18n-exempt: app_change refusal for the first mate, never shown
-                    unavailable: `Infinitary on ${window.name} must be connected and updated before its card view can be switched.`,
-                  }
-                : undefined,
+              needs && {
+                change: needs.change,
+                // i18n-exempt: app_change refusal for the first mate, never shown
+                unavailable: `Infinitary on ${window.name} must be connected and updated before its ${needs.shows}.`,
+              },
             )
             .then(({ result, before }) => {
               if (asked === channel && before !== undefined) windowBefore = before;

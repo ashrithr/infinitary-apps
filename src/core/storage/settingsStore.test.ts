@@ -270,6 +270,25 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().cardView).toBeUndefined();
   });
 
+  // The ask "sort the open cards by date", the most urgent first staying the usual order: a date
+  // order is kept across a relaunch in its own row, which an older build's stricter look never meets.
+  it.each(["newest", "oldest"] as const)(
+    "keeps the cards sorted %s first in its own row across a relaunch, and only while chosen",
+    (cardOrder) => {
+      const db = openInMemoryDatabase();
+      const settings = new SettingsStore(db);
+      const readRow = (key: string) =>
+        db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+      settings.setAppearance({ theme: "dark", cardOrder });
+      expect(String((readRow("appearance") as { value: string }).value)).not.toContain("cardOrder");
+      settings.setAppearance({ theme: "light", washStrength: 30 });
+      expect(new SettingsStore(db).getAppearance().cardOrder).toBe(cardOrder);
+      settings.setAppearance({ theme: "light", cardOrder: "urgency" });
+      expect(readRow("card-order")).toBeUndefined();
+      expect(new SettingsStore(db).getAppearance().cardOrder).toBeUndefined();
+    },
+  );
+
   it("persists an OpenRouter decision pick and versioned consent without a credential", () => {
     const settings = store();
     const decisions = {

@@ -304,6 +304,11 @@ function crewGroupingRow(saved: unknown): { crewGrouping?: "project" | "none" } 
   return saved === "project" || saved === "none" ? { crewGrouping: saved } : {};
 }
 
+/** The `card-order` row's date order; anything else reads as most urgent first. */
+function cardOrderRow(saved: unknown): { cardOrder?: "newest" | "oldest" } {
+  return saved === "newest" || saved === "oldest" ? { cardOrder: saved } : {};
+}
+
 /** Says the look's crew labels had their one move to Short title (`SettingsStore.getAppearance`). */
 const CREW_LABELS_MOVED = "crew-labels-short-v1";
 
@@ -771,6 +776,7 @@ export class SettingsStore {
       ...crewGroupingRow(this.get("crew-grouping")),
       ...labels,
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
+      ...cardOrderRow(this.get("card-order")),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
       ...(ambient.success
@@ -806,8 +812,9 @@ export class SettingsStore {
    * a task's key or short title are `crew-labels`, kept only while chosen,
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`), as the list view is
-   * `card-view`, side-by-side views are `side-by-side-views`, kept only
-   * while off, and personal details drawn in the open are
+   * `card-view`, a date order of the cards is `card-order`, side-by-side
+   * views are `side-by-side-views`, kept only while off, and personal
+   * details drawn in the open are
    * `private-details-shown`, kept only while on. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
@@ -845,6 +852,7 @@ export class SettingsStore {
       crewGrouping,
       crewLabels: _crewLabels,
       cardView,
+      cardOrder,
       sideBySideViews,
       privateDetailsShown,
       usageWrapped,
@@ -881,6 +889,8 @@ export class SettingsStore {
     else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
+    if (cardOrder === "newest" || cardOrder === "oldest") this.set("card-order", cardOrder);
+    else this.remove("card-order");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
     if (privateDetailsShown) this.set("private-details-shown", true);

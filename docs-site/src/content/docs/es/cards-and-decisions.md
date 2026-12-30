@@ -44,10 +44,13 @@ El selector tiene tres partes, **Lista**, **Pila** y **Conversación**, y resalt
 En reposo solo muestra la vista en la que estás; las otras dos aparecen cuando el puntero o el teclado llegan a él.
 Cada tarjeta se convierte en una fila, en el mismo orden que la pila, con su tipo, la clave de su tarea, su título y cuándo llegó; un punto azul marca una tarjeta que no has leído y un punto naranja marca una en la que su tripulante está trabajando ahora (sustituye al punto azul mientras el título sigue brillante y en negrita).
 Pulsa una fila, o ve a ella con ↑ y ↓ y pulsa Enter, para abrir su tarjeta.
+El menú de la barra de título de la lista fija el orden: **Primero las más urgentes**, **Primero las más recientes** o **Primero las más antiguas**.
+La pila y sus números siguen el mismo orden, y la app recuerda tu elección.
 Cuando respondes o apartas la tarjeta, vuelve la lista con la siguiente tarjeta seleccionada; Esc o **Lista** en el selector vuelve sin responder.
 Bajo el puntero, una fila ofrece **Apartar**, y una nota ofrece además su propia marca, para resolverla sin abrirla.
 El signo menos en la esquina superior derecha de la barra de título de la lista aparta todas las tarjetas a la vez, como hace ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows), para despejar el centro de la ventana.
 Las tarjetas que apartas quedan plegadas al pie de la lista.
+Pulsa ahí **Traer todas de vuelta** para recuperarlas todas, o despliégalas y pulsa **Traer de vuelta** al final de una fila para recuperar esa tarjeta y seguir en la lista; pulsar la propia fila abre la tarjeta.
 Pulsa **Pila** para volver a ver una tarjeta cada vez; la app recuerda tu elección.
 
 ## Lado a lado en una ventana ancha {#side-by-side-on-a-wide-window}
@@ -195,7 +198,9 @@ En una decisión, el trabajo que espera esa decisión sigue detenido hasta que r
 
 Con un proyecto enfocado, **Apartar todas las tarjetas o traerlas de vuelta** trae de vuelta solo las tarjetas de ese proyecto y las de tu primer oficial; elige **Todos los proyectos** para traer de vuelta todas las tarjetas apartadas.
 
-Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
+Mientras haya tarjetas apartadas, su número, como **2 apartadas**, aparece junto al selector de vistas, y encima del cuadro de mensaje cuando no hay ninguna tarjeta abierta.
+Púlsalo para elegir la tarjeta que quieres traer de vuelta, o **Traer todas de vuelta**; en la lista, los mismos botones están al pie.
+Hacer clic en la tarea de una tarjeta en Tareas también la trae de vuelta.
 Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
 Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada, que vuelve solo para leer; cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
 Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.

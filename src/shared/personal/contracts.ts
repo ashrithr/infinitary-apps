@@ -1103,6 +1103,7 @@ export type PanelChangeSetting =
   | "automation-edit"
   | "automation-pause-all"
   | "automation-state"
+  | "card-order"
   | "card-size"
   | "card-view"
   | "copy-stop"

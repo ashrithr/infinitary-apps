@@ -86,6 +86,11 @@ export function changesOffWords(mac: ViewMac): string {
   return m.shellCardSearchWaitForComputer({ mac: mac.name });
 }
 
+/** Why a control that changes something is off in this window now; undefined while changes go through. */
+export function offWords(thisMac: ThisMac | null): string | undefined {
+  return isView(thisMac) && changesOff(thisMac) ? changesOffWords(thisMac) : undefined;
+}
+
 /** Where to choose when a pairing cannot show this Settings control in the viewing window. */
 export function fromHomeWords(mac: ViewMac): string {
   return m.viewFromHomeOnly({ mac: mac.name });

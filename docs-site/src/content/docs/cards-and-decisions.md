@@ -44,10 +44,13 @@ The switch has three parts, **List**, **Stack** and **Conversation**, and lights
 At rest it shows only the view you are on; the other two appear when the pointer or the keyboard reaches it.
 Each card becomes one row, in the same order as the stack, with its kind, its task key, its title and when it arrived; a blue dot marks a card you have not read, and an orange dot marks one whose crewmate is working now (replacing the blue dot while its title stays bright and bold).
 Press a row, or move to it with ↑ and ↓ and press Enter, to open its card.
+The menu in the list's title bar sets the order: **Most urgent first**, **Newest first** or **Oldest first**.
+The stack and its numbers follow the same order, and the app remembers your choice.
 Once you answer or put the card aside, the list comes back with the next card selected; Esc or **List** in the switch returns without answering.
 Under the pointer, a row offers **Put aside**, and a note also offers its own check, so you can handle it without opening it.
 The minus at the top right of the list's title bar puts every card aside at once, as ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows) does, to clear the middle of the window.
 Cards you put aside are folded at the foot of the list.
+Press **Bring all back** there to return every one, or unfold them and press **Bring back** at the end of a row to return that card and stay in the list; pressing the row itself opens the card.
 Press **Stack** to go back to one card at a time; the app remembers your choice.
 
 ## Side by side on a wide window
@@ -195,7 +198,9 @@ On a decision, the work waiting on that decision stays held until you answer or 
 
 While a project is in focus, **Put every card aside or bring them back** brings back only that project's cards and your first mate's own; choose **All projects** to bring back every card put aside.
 
-To bring a card back, click its task in Tasks.
+While cards are put aside, their count, such as **2 put aside**, stands beside the view switch, and above the message box when no card is open.
+Press it to pick the card to bring back, or **Bring all back**; in the list, the same buttons are at its foot.
+Clicking a card's task in Tasks brings it back too.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
 You can name the card in your own words, even a closed one, which comes back read-only; when your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.

@@ -2,7 +2,7 @@ import { appPanelCardTitleWords } from "@shared/appPanelWords";
 import { type Card, onStage } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
-import type { CardView } from "@shared/preferences";
+import type { CardOrder, CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
 
 /**
@@ -319,6 +319,17 @@ export function visibleStack(
  */
 export function visibleCards(cards: Card[], aside: readonly string[] = []): Card[] {
   return cards.filter((card) => onStage(card) && !card.minimized && !aside.includes(card.id));
+}
+
+/**
+ * The home's cards in the order this window keeps (docs/renderer.md, "The
+ * cards' order"): the home's own, itself, for the most urgent first, else by
+ * when each card arrived. Cards of one moment keep the home's order.
+ */
+export function cardsInOrder(cards: Card[], order: CardOrder): Card[] {
+  if (order === "urgency") return cards;
+  const later = order === "newest" ? -1 : 1;
+  return [...cards].sort((a, b) => later * (a.createdAt - b.createdAt));
 }
 
 export function stackOf(
@@ -686,7 +697,7 @@ export function listLines(
 ): ListLines {
   return {
     entries: stackOf(s),
-    aside: [...putAside].sort((a, b) => b.createdAt - a.createdAt),
+    aside: cardsInOrder([...putAside], "newest"),
   };
 }
 

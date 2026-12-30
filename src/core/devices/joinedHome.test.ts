@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join } from "node:path";
 import {
   appearanceSchema,
+  type CardOrder,
   type CrewLabels,
   crewLabelsOf,
   DEFAULT_APPEARANCE,
@@ -188,6 +189,25 @@ it("keeps a window's No grouping beside its look, where an older version still r
   });
   expect(joined.look()?.appearance).not.toHaveProperty("crewGrouping");
   expect(existsSync(join(dir, "crew-grouping.json"))).toBe(false);
+});
+
+// The ask "sort the open cards by date": a computer controlling from elsewhere keeps its own
+// order, beside its look, which an older version still reads.
+it("keeps a window's date order of the cards beside its look, and only while chosen", () => {
+  const dir = scratchDir("joined-card-order-");
+  const joined = new JoinedHome(dir);
+  const keep = (cardOrder: CardOrder) =>
+    joined.setLook({ appearance: { ...DEFAULT_APPEARANCE, cardOrder }, layout: DEFAULT_LAYOUT });
+  const olderLook = appearanceSchema.omit({ cardOrder: true });
+  for (const cardOrder of ["newest", "oldest"] as const) {
+    keep(cardOrder);
+    expect(joined.look()?.appearance.cardOrder).toBe(cardOrder);
+    const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+    expect(olderLook.safeParse(saved.appearance).success).toBe(true);
+  }
+  keep("urgency");
+  expect(joined.look()?.appearance).not.toHaveProperty("cardOrder");
+  expect(existsSync(join(dir, "card-order.json"))).toBe(false);
 });
 
 // INF-12223: a window that controls another computer keeps each panel's

@@ -36,6 +36,7 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `crew-labels.json` | The crew labels of that look when they show task keys or short titles, beside it so an older version still reads `appearance.json`, which keeps its crew model names switch on meanwhile (`docs/crew-orbits.md`, "Crew labels") |
 | `crew-labels-short.json` | Says that look's crew labels had their one move from Model to Short title, the default since (`docs/saved-data-compatibility.md`, "What crew labels show") |
 | `crew-grouping.json` | No grouping in that look's Group crew animation, beside it so an older version still reads `appearance.json`, which keeps By computer meanwhile; read only while the look says By computer, so an older version's later By project wins (`docs/crew-orbits.md`, "Grouping the crew") |
+| `card-order.json` | The date order of that look's open cards, newest or oldest first, beside it so an older version still reads `appearance.json` (`docs/saved-data/card-order.md`) |
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
 | `own-theme-looks.json` | Those themes' looks, by theme id, apart since an older version reads the themes strictly (`docs/themes.md`, "A theme's look") |
@@ -476,6 +477,7 @@ The `ambient.own-style` and `theme.own-theme` reads take none: they answer the o
 On a captain turn while another computer or phone is paired, `captain_at` names which computer or phone the captain wrote or clicked from (`docs/devices.md`, "Where the captain is"), and `app_change`'s `computer` points at it.
 The core sends one live frame (`inf:view:ask`, `ViewWindows`, `src/core/viewWindows.ts`) to one connection of that Mac, the newest that lists the `window-asks` contract change, so the ask's id reaches no other connection and the change runs once.
 For `card-view` the first mate asks a connection listing `card-view-follows`, since older windows can save the view without showing it over the open conversation or a focused card.
+For `card-order` it asks one listing `card-order`, since older windows cannot sort their cards.
 The window answers as its own Settings would,
 through `ViewBackend.dispatch`,
 its own key reminder store or the shell's local dictation handler (`answerWindowAsk`,

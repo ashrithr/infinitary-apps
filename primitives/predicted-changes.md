@@ -43,6 +43,7 @@ Do not queue a press for later: out of reach, it is refused where it is made, in
   `useSettingSave` in [`../src/renderer/src/settings/useSettingSave.ts`](../src/renderer/src/settings/useSettingSave.ts),
   over `SettingSave` in [`../src/renderer/src/settings/settingSave.ts`](../src/renderer/src/settings/settingSave.ts).
 
+The drawn cards stand in the order this computer keeps (`docs/renderer.md`, "The cards' order"): a date order is laid over the presses in the same step, and the home's own list stays whole beside it.
 One writer: `predictedCards.ts` alone writes the drawn cards and threads, and each saved view in Settings has one `SettingSave`.
 Code that needs what the first mate's computer really holds reads `homeCardsOf` or `homeThreadOf`, or a saved view's `saved`.
 

@@ -44,10 +44,13 @@ Bộ chuyển có ba phần, **Danh sách**, **Xếp chồng** và **Cuộc trò
 Khi không dùng tới, nó chỉ hiện chế độ xem bạn đang ở; hai phần còn lại hiện ra khi con trỏ hoặc bàn phím đến nó.
 Mỗi thẻ trở thành một hàng, theo cùng thứ tự với chồng thẻ, với loại thẻ, mã tác vụ, tiêu đề và thời điểm thẻ đến; một chấm xanh lam đánh dấu thẻ bạn chưa đọc, và một chấm cam đánh dấu thẻ có thủy thủ đang làm việc lúc này (thay cho chấm xanh lam trong khi tiêu đề vẫn sáng và in đậm).
 Nhấn vào một hàng, hoặc di chuyển tới nó bằng ↑ và ↓ rồi nhấn Enter, để mở thẻ của hàng đó.
+Trình đơn trên thanh tiêu đề của danh sách đặt thứ tự: **Khẩn cấp nhất trước**, **Mới nhất trước** hoặc **Cũ nhất trước**.
+Chồng thẻ và các số của nó theo cùng thứ tự đó, và ứng dụng ghi nhớ lựa chọn của bạn.
 Khi bạn trả lời hoặc đặt thẻ sang một bên, danh sách trở lại với thẻ tiếp theo được chọn; Esc hoặc **Danh sách** trong bộ chuyển quay về mà không trả lời.
 Khi con trỏ chuột nằm trên một hàng, hàng đó có **Đặt sang một bên**, và một ghi chú còn có dấu kiểm riêng của nó, để bạn xử lý mà không cần mở ra.
 Dấu trừ ở góc trên bên phải thanh tiêu đề của danh sách đặt mọi thẻ sang một bên cùng lúc, như ⌥⇧⌘M (Ctrl+Alt+Shift+M trên Linux và Windows), để dọn trống phần giữa cửa sổ.
 Các thẻ bạn đã đặt sang một bên được gấp lại ở cuối danh sách.
+Nhấn **Đưa tất cả trở lại** ở đó để đưa mọi thẻ trở lại, hoặc mở phần gấp ra và nhấn **Đưa trở lại** ở cuối một hàng để đưa thẻ đó trở lại mà vẫn ở trong danh sách; nhấn vào chính hàng đó sẽ mở thẻ.
 Nhấn **Xếp chồng** để quay lại xem từng thẻ một; ứng dụng ghi nhớ lựa chọn của bạn.
 
 ## Cạnh nhau trên cửa sổ rộng {#side-by-side-on-a-wide-window}
@@ -195,7 +198,9 @@ Với một quyết định, công việc đang chờ quyết định đó vẫn
 
 Khi đang tập trung vào một dự án, **Đặt mọi thẻ sang một bên hoặc đưa chúng trở lại** chỉ đưa trở lại các thẻ của dự án đó và thẻ của chính thuyền phó; chọn **Tất cả dự án** để đưa mọi thẻ đã đặt sang một bên trở lại.
 
-Để đưa một thẻ trở lại, hãy nhấp vào tác vụ của nó trong Tác vụ.
+Khi có thẻ được đặt sang một bên, số thẻ đó, chẳng hạn **2 đã gác lại**, hiện cạnh bộ chuyển chế độ xem, và ở phía trên ô tin nhắn khi không có thẻ nào đang mở.
+Nhấn vào đó để chọn thẻ muốn đưa trở lại, hoặc **Đưa tất cả trở lại**; trong danh sách, các nút này nằm ở cuối.
+Nhấp vào tác vụ của một thẻ trong Tác vụ cũng đưa thẻ đó trở lại.
 Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
 Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng, thẻ đó trở lại ở chế độ chỉ đọc; khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
 Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.

@@ -44,10 +44,13 @@ O seletor tem três partes, **Lista**, **Pilha** e **Conversa**, e destaca a vis
 Em repouso, ele mostra só a visualização em que você está; as outras duas aparecem quando o ponteiro ou o teclado chega até ele.
 Cada cartão vira uma linha, na mesma ordem da pilha, com o tipo, a chave da tarefa, o título e quando chegou; um ponto azul marca um cartão que você ainda não leu, e um ponto laranja marca um cujo tripulante está trabalhando agora (substituindo o ponto azul enquanto o título continua claro e em negrito).
 Pressione uma linha, ou vá até ela com ↑ e ↓ e pressione Enter, para abrir o cartão.
+O menu na barra de título da lista define a ordem: **Mais urgentes primeiro**, **Mais recentes primeiro** ou **Mais antigos primeiro**.
+A pilha e seus números seguem a mesma ordem, e o app lembra a sua escolha.
 Depois que você responde ou deixa o cartão de lado, a lista volta com o próximo cartão selecionado; Esc ou **Lista** no seletor volta sem responder.
 Sob o ponteiro, uma linha oferece **Deixar de lado**, e uma nota oferece também a própria marca, para você resolvê-la sem abrir.
 O sinal de menos no canto superior direito da barra de título da lista deixa todos os cartões de lado de uma vez, como faz ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para liberar o meio da janela.
 Os cartões deixados de lado ficam recolhidos no fim da lista.
+Pressione ali **Trazer todos de volta** para recuperar todos, ou expanda-os e pressione **Trazer de volta** no fim de uma linha para recuperar aquele cartão e continuar na lista; pressionar a própria linha abre o cartão.
 Pressione **Pilha** para voltar a ver um cartão por vez; o app lembra a sua escolha.
 
 ## Lado a lado em uma janela larga {#side-by-side-on-a-wide-window}
@@ -195,7 +198,9 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 
 Com um projeto em foco, **Deixar todos os cartões de lado ou trazê-los de volta** traz de volta só os cartões desse projeto e os do seu imediato; escolha **Todos os projetos** para trazer de volta todos os cartões deixados de lado.
 
-Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+Enquanto houver cartões deixados de lado, a quantidade deles, como **2 deixados de lado**, aparece ao lado do seletor de visualizações, e acima da caixa de mensagem quando nenhum cartão está aberto.
+Pressione-a para escolher o cartão que quer trazer de volta, ou **Trazer todos de volta**; na lista, os mesmos botões ficam no fim.
+Clicar na tarefa de um cartão em Tarefas também o traz de volta.
 Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
 Você pode citar o cartão com suas próprias palavras, até um cartão fechado, que volta só para leitura; quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
 Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.

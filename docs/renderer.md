@@ -546,8 +546,15 @@ When asked, the first mate changes `card-view` on the computer the captain uses 
 In one view after the initial read, a changed view in the core's look takes the same `switchCardView` step as the switch, closing the conversation and revealing the list over a focused card when there are enough entries, without saving again.
 Side by side, the change keeps the choice for a narrower window and leaves the columns in place, except that asking for the list in two columns replaces the conversation when the list fits.
 An unchanged view leaves an open card alone, and the card overlay always keeps the stack.
-The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
-then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
+The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards",
+the sort menu of "The cards' order" below,
+and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
+then `listLines`:
+the entries `stackOf` returns,
+in its order (scrolling under the head),
+then the cards put aside (`cardsPutAside`) folded at its foot,
+newest first whatever the order above,
+with the ways back of "Bringing cards back" below,
 scrolling past four rows when open.
 On a surface too short for all of them,
 the waiting rows keep one row and the open fold its line and one row,
@@ -568,13 +575,49 @@ The return rule: an open entry stays open while it is on the stack, so arrivals,
 A lit row that leaves the resting list - through its quick action, `cards.minimize`, `cards.done` or another device - opens nothing: the list stays at rest, lit on the next row.
 With fewer than `LIST_LEAST` entries the list view shows the lone entry open, as the stack does, and the switch offers no List segment; it stays open when a second one arrives.
 Esc on the resting list closes nothing, a lit held view included.
-The head's minus is a Tab stop before the listbox; the resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands still land on its lit row.
+The head's sort menu and minus are Tab stops before the listbox; the resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands still land on its lit row.
 Choosing Stack lets `listOpen` go and today's rules apply.
 The stage stays mounted under the resting list, inert and hidden, preparing and drawing as it does in the stack view; the seen report and "N new"'s drawn mark wait until an entry opens, and a lit row that was new stays new.
 The resting list is never maximized and folds no rail, and a card opened from it draws no peeks.
 Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 The switch and its keys slide instead ("The center views").
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
+
+## The cards' order
+
+The open cards stand in the core's order, the most urgent first (`compareStack` in `src/shared/cards.ts`), or by the date each arrived, newest or oldest first.
+Which one is `appearance.cardOrder`,
+this computer's own choice,
+saved only while it is a date (`docs/saved-data/card-order.md`) and changed by the sort menu in the list's head (`stage/CardSortMenu.tsx`) or,
+when asked,
+by the first mate's `card-order`.
+The core keeps sending its own order:
+`cardsInOrder` (`app/stack.ts`) sorts a list by date,
+and `predictedCards.ts`,
+the one writer of the drawn cards,
+applies it after the presses it draws,
+so the stack,
+its pager,
+the list and the commands that step through them all read one order.
+Cards of one moment keep the core's order between them, and the entries the captain opened (`records`) stay in front of the cards under every order.
+A change of order keeps the entry being read, or the lit row, the shown one and moves only its place (`cardsReordered`); a card that arrives takes its place by date and moves nothing in front.
+`cardOrder.bounded.test.ts` runs every list of up to four cards through those rules.
+The phones show the core's order.
+
+## Bringing cards back
+
+A card put aside comes back from wherever the window shows that it is away:
+
+- On the resting list, "N put aside" opens the fold.
+  A row's press brings its card back and opens it (`focusCard`); the row's Bring back button (`returnCard`) brings it back among the rows and leaves the list resting, its lit row unchanged.
+  Bring all back, on the fold's line whether it is open or not, brings back every card there (`bringBackEveryCard`).
+  Focus goes to the next row's button, or to the listbox once none is left.
+- In the stack view, "N put aside" left of the view switch opens a menu (`stage/PutAsideMenu.tsx`) with Bring all back and each card, newest first; a pick of a card brings it back and shows it.
+- On an empty stage the same menu stands in the pager's place, where Bring all back carries `cards.minimize-all`'s key, since only there does the key bring cards back.
+
+All three read `cardsPutAside`, so cards the project focus holds back are neither listed nor brought back.
+In a view with changes off the buttons stay, dimmed, and say why (`offWords`).
+The phone layout, the card overlay and the conversation draw none of them.
 
 ## Long lists
 
