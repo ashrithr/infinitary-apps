@@ -11,7 +11,7 @@ Thẻ hiện lên ở giữa cửa sổ, phía trên thuyền phó của bạn.
 
 Khi có nhiều hơn một thẻ đang chờ, chúng xếp thành một chồng, và bạn thấy từng thẻ một.
 Một thẻ mới đến mà không đẩy thẻ bạn đang đọc sang một bên.
-Trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng trước, rồi đến thẻ cũ nhất; khi mức ưu tiên của một tác vụ thay đổi, các thẻ được sắp xếp lại mà không di chuyển thẻ bạn đang đọc.
+Với **Khẩn cấp nhất trước**, thứ tự thông thường, trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng trước, rồi đến thẻ cũ nhất; khi mức ưu tiên của một tác vụ thay đổi, các thẻ được sắp xếp lại mà không di chuyển thẻ bạn đang đọc.
 
 - **Hiện thẻ tiếp theo**: ⇧⌘] (Ctrl+Shift+] trên Linux và Windows).
 - **Hiện thẻ trước đó**: ⇧⌘[ (Ctrl+Shift+[ trên Linux và Windows).

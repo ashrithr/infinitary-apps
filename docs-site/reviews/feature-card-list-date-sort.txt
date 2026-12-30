@@ -119,3 +119,14 @@ reviewed zh-hant/cards-and-decisions.md #a-card-that-uses-your-camera-or-microph
 reviewed zh-hant/cards-and-decisions.md #choose-which-yes read=f604a4f8e6c815a3 lines=108478df,65fbaadd,bef64499,8a560079,231ddc20,ebe0d05f,566532ba
 reviewed zh-hant/cards-and-decisions.md #choose-settings-as-you-approve-a-plan read=8c2ee43b07f8944e lines=ba83badb,c3a7eefa,f84f6700,535f610e,14cb2540,62d0e13f,82395145,5a432da1,2ef2c6df,231ddc20,c586a01f,138729ab,4d464297
 reviewed zh-hant/cards-and-decisions.md #get-advice-on-a-reviews-findings read=72fea3495a8fa68e lines=20ffcc30,49470cf4,2bf7e807,469b4fe2,37748c72,c01b3bac,2bcf0102,fe4f86a6,b54839f9,5d92ae12,061162e3
+reviewed ar/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed de/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed es/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed fr/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed ja/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed ko/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed pt-br/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed ru/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed vi/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed zh-hans/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da
+reviewed zh-hant/cards-and-decisions.md #the-stack read=411542461b1f065e lines=38ebe679,69a4b7da

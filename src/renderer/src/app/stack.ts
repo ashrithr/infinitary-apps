@@ -452,13 +452,13 @@ export function newCardOrigin(conversationOn: boolean, visibleIndex: number): nu
 
 /**
  * The entry a press on "N new" shows (INF-4541, the phone's rule): the first
- * new entry in the pager's order besides the shown one, most important
- * first, or -1 when none is left. It passes over the entries earlier presses
- * left or showed, whether or not those sightings reached the owner, and never
- * goes round to them again (INF-7399): a card whose seen mark did not land
- * stays new, so going round would show the same cards without end. Once it
- * has shown each, it comes back once to one it passed before its body drew,
- * since nobody read that one.
+ * new entry in the pager's order besides the shown one, or -1 when none is
+ * left. It passes over the entries earlier presses left or showed, whether
+ * or not those sightings reached the owner, and never goes round to them
+ * again (INF-7399): a card whose seen mark did not land stays new, so going
+ * round would show the same cards without end. Once it has shown each, it
+ * comes back once to one it passed before its body drew, since nobody read
+ * that one.
  */
 export function newCardIndex(
   shown: readonly StackEntry[],
