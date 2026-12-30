@@ -112,8 +112,8 @@ export type AppearanceSlice = {
   /** Chooses one slot's font, or Infinitary's own for null. */
   setFont: (slot: FontSlot, family: string | null) => void;
   /**
-   * Why the last appearance write was refused, beside the control that made
-   * it, while the window shows the saved look again. The next write clears it.
+   * Why the last appearance choice was not saved, beside the control that made
+   * it, while the window shows the saved look again. The next choice clears it.
    */
   appearanceError: { choice: AppearanceChoice; message: string } | null;
   /** The core's saved look, pushed or read: the one way it reaches the window. */
@@ -223,7 +223,10 @@ function switchCardView(s: ShellState, cardView: CardView): Partial<ShellState> 
 export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
   let lookLoaded = false;
   let stackOnly = false;
-  /** The choice whose write is running, so a refusal is told beside its own control. */
+  /**
+   * The newest choice made, whether or not its write ever left: each is saved at a
+   * place of its own, so a refusal is told beside the control that was pressed.
+   */
   let appearanceChoice: AppearanceChoice | null = null;
 
   /**
@@ -237,8 +240,9 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     () => window.infinitary.settings.getAppearance(),
     (state) => {
       const s = get();
+      const message = appearanceChoice && state.errors?.[appearanceChoice];
       const appearanceError =
-        state.error && appearanceChoice ? { choice: appearanceChoice, message: state.error } : null;
+        appearanceChoice && message ? { choice: appearanceChoice, message } : null;
       const change: Partial<ShellState> = {
         ...(!state.saving && state.value ? lookOf(s, state.value, stackOnly) : {}),
         ...(appearanceError?.choice !== s.appearanceError?.choice ||
@@ -272,8 +276,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     change: Partial<Appearance>,
     removal?: OwnListRemoval,
   ): void {
-    void appearanceSave.save(async () => {
-      appearanceChoice = choice;
+    appearanceChoice = choice;
+    const write = async () => {
       // Remove takes the item off the one list before this window's pick that
       // gave way is saved, so the save's answer never brings it back. A window
       // facing a first mate from before the one list keeps its own, which the
@@ -308,7 +312,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
       return window.infinitary.settings.setAppearance({ ...saved, ...change });
-    });
+    };
+    void appearanceSave.save(write, undefined, choice);
   }
 
   return {

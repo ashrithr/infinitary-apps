@@ -601,7 +601,11 @@ its pager,
 the list and the commands that step through them all read one order.
 Cards of one moment keep the core's order between them, and the entries the captain opened (`records`) stay in front of the cards under every order.
 A change of order keeps the entry being read, or the lit row, the shown one and moves only its place (`cardsReordered`); a card that arrives takes its place by date and moves nothing in front.
-A choice that cannot be saved puts the old order back, and a line under the list's head says why until the next choice.
+A choice that cannot be saved puts the old order back,
+and a line under the list's head says why until the next choice;
+one made while changes are off goes back the same way,
+and its line goes once they are on again (`docs/view.md`,
+"Out of reach in the window").
 `cardOrder.bounded.test.ts` runs every list of up to four cards through those rules.
 The phones show the core's order.
 
