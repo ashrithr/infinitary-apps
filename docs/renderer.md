@@ -586,6 +586,7 @@ On the resting list and in the list's column, "N put aside" opens the fold of th
 - Bring all back, on the fold's line whether it is open or not, brings back every card there (`bringBackEveryCard`), and focus goes to the listbox.
 
 The fold reads `cardsPutAside`, so cards the project focus holds back are neither listed nor brought back.
+It reads them again when the focus or the task board moves, since a task can change project while no card changes.
 A card brought back leaves the entry in front where it is; only a press that opens the card, or an empty stage, brings it up.
 That holds for a card that declares `holdsPlace` too, whose claim is for its arrival (`docs/card-threads.md`).
 In a view with changes off the buttons stay, dimmed, and say why (`changesOffWords`).

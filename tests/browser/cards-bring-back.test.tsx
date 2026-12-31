@@ -12,7 +12,8 @@ import { openSize, openWindow } from "./window";
  * at a time and all at once. They follow the project focus as it moves
  * (docs/project-focus.md, "Put every card aside or bring them back follows the
  * focus"): going from one project to another changes no card, yet the fold then
- * names the other project's cards, the ones Bring all back returns.
+ * names the other project's cards, the ones Bring all back returns. A task that
+ * changes project does the same with no card or layout moving.
  */
 
 const WAITING = ["Pick the release window", "Compare the two launch plans"];
@@ -116,6 +117,21 @@ test("cards put aside come back one at a time and all at once from buttons the k
   await focusOn(APP);
   await expect.poll(foldCount).toBe("1 put aside");
   await focusOn(WEB);
+  await expect.poll(foldCount).toBe("2 put aside");
+
+  // Section: a task moved to the other project leaves the fold, by the task board's push alone, and comes back with it.
+  const board = home["inf:tasks:board"] as InvokeResponse<"inf:tasks:board">;
+  const moveFooter = (seq: number, to: typeof APP) =>
+    bridge.push("inf:tasks", {
+      ...board,
+      seq: board.seq + seq,
+      tasks: board.tasks.map((task) =>
+        task.title === ABOUT[2]?.task ? { ...task, projectId: `proj-${to.repoId}` } : task,
+      ),
+    });
+  moveFooter(1, APP);
+  await expect.poll(foldCount).toBe("1 put aside");
+  moveFooter(2, WEB);
   await expect.poll(foldCount).toBe("2 put aside");
 
   // Section: Bring all back returns the cards the fold counts, and leaves the other project's aside.

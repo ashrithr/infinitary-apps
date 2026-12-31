@@ -15,6 +15,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { coverCapture } from "../../capture/windowCapture";
 import type { PictureMark } from "../../cards/annotationBridge";
@@ -86,6 +87,7 @@ import { dictationKeyTakenByPointer } from "../dictationKey";
 import { useCommandKeys } from "../keyHints";
 import { oncePressesHeard, pressesSoFar } from "../presses";
 import { pressedAway } from "../pressLedger";
+import { projectFocus } from "../projectFocus";
 import { firstTabbable, lastTabbable } from "../regions";
 import { foldRails, readShellLayout, type ShellLayout, useShellLayout } from "../shellLayout";
 import {
@@ -194,6 +196,12 @@ function shownBox(shell: HTMLElement | null): number | undefined {
 /** The document a draw key names, less the card width it ends with (`drawKey`). */
 const drawnDocument = (key: string) => key.slice(0, key.lastIndexOf(":"));
 
+/** Which cards put aside the list counts now, comparable by value. */
+const asideIds = () =>
+  cardsPutAside(useShellStore.getState())
+    .map((card) => card.id)
+    .join();
+
 /** Whether the window is visible: nothing is prepared behind a hidden one. */
 function useWindowShown(): boolean {
   const [shown, setShown] = useState(() => document.visibilityState === "visible");
@@ -291,6 +299,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const index = Math.min(cardIndex, shown.length - 1);
   const pressedAwayKey = useShellStore((s) => JSON.stringify(pressedAway(s.presses)));
   const pressedAwayIds = useMemo(() => JSON.parse(pressedAwayKey) as string[], [pressedAwayKey]);
+  // The board alone can move a card put aside into or out of the project focus, changing no card.
+  useSyncExternalStore(projectFocus.subscribe, asideIds, asideIds);
   const layout = useShellLayout();
   // Side by side (docs/renderer.md, "Side-by-side views"): from the room a
   // full-size card leaves on the stage, the list and the conversation stand
