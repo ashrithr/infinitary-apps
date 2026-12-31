@@ -15,7 +15,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { coverCapture } from "../../capture/windowCapture";
 import type { PictureMark } from "../../cards/annotationBridge";
@@ -87,7 +86,6 @@ import { dictationKeyTakenByPointer } from "../dictationKey";
 import { useCommandKeys } from "../keyHints";
 import { oncePressesHeard, pressesSoFar } from "../presses";
 import { pressedAway } from "../pressLedger";
-import { projectFocus } from "../projectFocus";
 import { firstTabbable, lastTabbable } from "../regions";
 import { foldRails, readShellLayout, type ShellLayout, useShellLayout } from "../shellLayout";
 import {
@@ -109,7 +107,6 @@ import {
   stackOf,
   unreadAround,
 } from "../stack";
-import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
@@ -129,6 +126,7 @@ import {
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
+import { useCardsPutAside } from "./useCardsPutAside";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import {
   CARD_COLUMN,
@@ -195,12 +193,6 @@ function shownBox(shell: HTMLElement | null): number | undefined {
 
 /** The document a draw key names, less the card width it ends with (`drawKey`). */
 const drawnDocument = (key: string) => key.slice(0, key.lastIndexOf(":"));
-
-/** Which cards put aside the list counts now, comparable by value. */
-const asideIds = () =>
-  cardsPutAside(useShellStore.getState())
-    .map((card) => card.id)
-    .join();
 
 /** Whether the window is visible: nothing is prepared behind a hidden one. */
 function useWindowShown(): boolean {
@@ -299,8 +291,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const index = Math.min(cardIndex, shown.length - 1);
   const pressedAwayKey = useShellStore((s) => JSON.stringify(pressedAway(s.presses)));
   const pressedAwayIds = useMemo(() => JSON.parse(pressedAwayKey) as string[], [pressedAwayKey]);
-  // The board alone can move a card put aside into or out of the project focus, changing no card.
-  useSyncExternalStore(projectFocus.subscribe, asideIds, asideIds);
   const layout = useShellLayout();
   // Side by side (docs/renderer.md, "Side-by-side views"): from the room a
   // full-size card leaves on the stage, the list and the conversation stand
@@ -347,8 +337,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const openListRow = useShellStore((s) => s.openListRow);
   const focusCard = useShellStore((s) => s.focusCard);
   const pressNote = useShellStore((s) => s.pressNote);
-  const letThroughCardIds = useShellStore((s) => s.letThroughCardIds);
-  const letThroughFocus = useShellStore((s) => s.letThroughFocus);
+  const cardsAside = useCardsPutAside();
   const newPass = useShellStore((s) => s.newPass);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
@@ -1413,12 +1402,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       ? CARD_SIZES.full
       : CARD_SIZES.wide;
   const lines =
-    listView || listPlace
-      ? listLines(
-          { cards, heldBackCardIds, records },
-          cardsPutAside({ cards, letThroughCardIds, letThroughFocus }),
-        )
-      : null;
+    listView || listPlace ? listLines({ cards, heldBackCardIds, records }, cardsAside) : null;
   const workingIds = lines
     ? [...lines.entries, ...lines.aside]
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))
