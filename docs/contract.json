@@ -144903,14 +144903,6 @@
               "list"
             ]
           },
-          "cardOrder": {
-            "type": "string",
-            "enum": [
-              "urgency",
-              "newest",
-              "oldest"
-            ]
-          },
           "sideBySideViews": {
             "type": "boolean"
           },
@@ -158160,14 +158152,6 @@
                   "list"
                 ]
               },
-              "cardOrder": {
-                "type": "string",
-                "enum": [
-                  "urgency",
-                  "newest",
-                  "oldest"
-                ]
-              },
               "sideBySideViews": {
                 "type": "boolean"
               },
@@ -160220,14 +160204,6 @@
             "enum": [
               "stack",
               "list"
-            ]
-          },
-          "cardOrder": {
-            "type": "string",
-            "enum": [
-              "urgency",
-              "newest",
-              "oldest"
             ]
           },
           "sideBySideViews": {
@@ -162937,14 +162913,6 @@
                 "enum": [
                   "stack",
                   "list"
-                ]
-              },
-              "cardOrder": {
-                "type": "string",
-                "enum": [
-                  "urgency",
-                  "newest",
-                  "oldest"
                 ]
               },
               "sideBySideViews": {
@@ -189667,7 +189635,6 @@
                       "crew-grouping",
                       "side-by-side-views",
                       "card-view",
-                      "card-order",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -190385,7 +190352,6 @@
                       "crew-grouping",
                       "side-by-side-views",
                       "card-view",
-                      "card-order",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -191319,7 +191285,6 @@
                       "crew-grouping",
                       "side-by-side-views",
                       "card-view",
-                      "card-order",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -229428,7 +229393,6 @@
                       "crew-grouping",
                       "side-by-side-views",
                       "card-view",
-                      "card-order",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -230146,7 +230110,6 @@
                       "crew-grouping",
                       "side-by-side-views",
                       "card-view",
-                      "card-order",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -230940,7 +230903,6 @@
                       "crew-grouping",
                       "side-by-side-views",
                       "card-view",
-                      "card-order",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -231371,14 +231333,6 @@
                 "enum": [
                   "stack",
                   "list"
-                ]
-              },
-              "cardOrder": {
-                "type": "string",
-                "enum": [
-                  "urgency",
-                  "newest",
-                  "oldest"
                 ]
               },
               "sideBySideViews": {

@@ -1,7 +1,6 @@
 import type { Card, CardMessage } from "@shared/cards";
 import type { ChangeEvent, ChangeOutcome } from "@shared/changePresses";
 import * as m from "@shared/i18n/messages.generated";
-import type { CardOrder } from "@shared/preferences";
 import { retainCardReadingPlaces } from "../cards/cardReadingPlace";
 import { noteMessageDrawn } from "../cards/drawnMessages";
 import { requestCharacterNotice } from "../character/emoteSignal";
@@ -23,15 +22,7 @@ import {
   type ThreadLine,
 } from "./pressLedger";
 import { noteChange, sendWatched } from "./sentChanges";
-import {
-  cardsInOrder,
-  heldEntryId,
-  indexKeeping,
-  reconcileStack,
-  shownEntry,
-  stackEntry,
-  stackOf,
-} from "./stack";
+import { heldEntryId, reconcileStack, shownEntry, stackEntry, stackOf } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { typingInShownCard } from "./typingInCard";
 
@@ -45,7 +36,7 @@ import { typingInShownCard } from "./typingInCard";
 export type PredictionSlice = {
   /** The presses drawn over the home's lists, in the order sent. Window memory only. */
   presses: readonly Press[];
-  /** The home's last cards while `cards` draws a press over them or sorts them by date; null while `cards` is that list itself. */
+  /** The home's last cards while a press is drawn over them in `cards`; null while `cards` is that list itself. */
   homeCards: Card[] | null;
   /** The home's last thread of each card with a reply drawn under it in `threads`. */
   homeThreads: Record<string, ThreadLine[]>;
@@ -117,23 +108,6 @@ export function askingFor(of: Reading["of"]): Reading {
 /** The home's own cards, whatever this window draws over them. */
 export function homeCardsOf(s: Pick<ShellState, "cards" | "homeCards">): Card[] {
   return s.homeCards ?? s.cards;
-}
-
-/** The home's cards as this window draws them: its presses laid over them, in the order it keeps. */
-function cardsDrawn(cards: Card[], presses: readonly Press[], order: CardOrder): Card[] {
-  return cardsInOrder(drawnCards(cards, presses), order);
-}
-
-/** The window's cards in another order, the entry being read or lit still the one in front. */
-export function cardsReordered(s: ShellState, cardOrder: CardOrder): Partial<ShellState> {
-  const home = homeCardsOf(s);
-  const cards = cardsDrawn(home, s.presses, cardOrder);
-  return {
-    cardOrder,
-    cards,
-    homeCards: cards === home ? null : home,
-    cardIndex: indexKeeping(stackOf({ ...s, cards }), stackEntry(s)),
-  };
 }
 
 /** The home's own thread of one card, or nothing while it has not been read. */
@@ -289,7 +263,7 @@ export function predictionSlice(
     let noticed = 0;
     set((s) => {
       const cards = home.cards as Card[];
-      const drawn = cardsDrawn(cards, presses, s.cardOrder);
+      const drawn = drawnCards(cards, presses);
       const next: Partial<ShellState> = {
         presses,
         homeCards: drawn === cards ? null : cards,

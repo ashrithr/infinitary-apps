@@ -21,8 +21,6 @@ export interface CardStackProps {
     /** Side by side on a wide window: the views on screen, each lit; `current` is then the column that holds the keyboard, underlined. */
     onScreen?: ("list" | "stack" | "conversation")[];
   };
-  /** The menu of the cards put aside, drawn left of the view switch while the pager sits under the stack; the list folds them at its foot instead. */
-  putAside?: React.ReactNode;
   /** The view the pager sits under: under the list or the conversation it shows the count in place of the arrows; in columns it sits under the stack. */
   pagerView?: "list" | "stack" | "conversation";
   width?: number | string;

@@ -2,7 +2,7 @@ import { appPanelCardTitleWords } from "@shared/appPanelWords";
 import { type Card, onStage } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
-import type { CardOrder, CardView } from "@shared/preferences";
+import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
 
 /**
@@ -321,17 +321,6 @@ export function visibleCards(cards: Card[], aside: readonly string[] = []): Card
   return cards.filter((card) => onStage(card) && !card.minimized && !aside.includes(card.id));
 }
 
-/**
- * The home's cards in the order this window keeps (docs/renderer.md, "The
- * cards' order"): the home's own, itself, for the most urgent first, else by
- * when each card arrived. Cards of one moment keep the home's order.
- */
-export function cardsInOrder(cards: Card[], order: CardOrder): Card[] {
-  if (order === "urgency") return cards;
-  const later = order === "newest" ? -1 : 1;
-  return [...cards].sort((a, b) => later * (a.createdAt - b.createdAt));
-}
-
 export function stackOf(
   s: Pick<StackState, "cards" | "heldBackCardIds" | "records">,
 ): StackEntry[] {
@@ -452,13 +441,13 @@ export function newCardOrigin(conversationOn: boolean, visibleIndex: number): nu
 
 /**
  * The entry a press on "N new" shows (INF-4541, the phone's rule): the first
- * new entry in the pager's order besides the shown one, or -1 when none is
- * left. It passes over the entries earlier presses left or showed, whether
- * or not those sightings reached the owner, and never goes round to them
- * again (INF-7399): a card whose seen mark did not land stays new, so going
- * round would show the same cards without end. Once it has shown each, it
- * comes back once to one it passed before its body drew, since nobody read
- * that one.
+ * new entry in the pager's order besides the shown one, most important
+ * first, or -1 when none is left. It passes over the entries earlier presses
+ * left or showed, whether or not those sightings reached the owner, and never
+ * goes round to them again (INF-7399): a card whose seen mark did not land
+ * stays new, so going round would show the same cards without end. Once it
+ * has shown each, it comes back once to one it passed before its body drew,
+ * since nobody read that one.
  */
 export function newCardIndex(
   shown: readonly StackEntry[],
@@ -697,7 +686,7 @@ export function listLines(
 ): ListLines {
   return {
     entries: stackOf(s),
-    aside: cardsInOrder([...putAside], "newest"),
+    aside: [...putAside].sort((a, b) => b.createdAt - a.createdAt),
   };
 }
 

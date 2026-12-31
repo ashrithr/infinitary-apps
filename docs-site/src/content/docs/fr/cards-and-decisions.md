@@ -11,7 +11,7 @@ Les cartes apparaissent au milieu de la fenêtre, par-dessus votre second.
 
 Quand plusieurs cartes attendent, elles forment une pile, et vous en voyez une à la fois.
 Une nouvelle carte arrive sans écarter celle que vous lisez.
-Avec **Les plus urgentes d’abord**, l’ordre habituel, parmi les cartes du même genre, celles des tâches plus urgentes passent en premier, puis les plus anciennes ; quand la priorité d'une tâche change, les cartes se réordonnent sans déplacer celle que vous lisez.
+Parmi les cartes du même genre, celles des tâches plus urgentes passent en premier, puis les plus anciennes ; quand la priorité d'une tâche change, les cartes se réordonnent sans déplacer celle que vous lisez.
 
 - **Afficher la carte suivante** : ⇧⌘] (Ctrl+Shift+] sous Linux et Windows).
 - **Afficher la carte précédente** : ⇧⌘[ (Ctrl+Shift+[ sous Linux et Windows).
@@ -44,8 +44,6 @@ Le sélecteur a trois parties, **Liste**, **Pile** et **Conversation**, et écla
 Au repos, il ne montre que la vue où tu es ; les deux autres apparaissent quand le pointeur ou le clavier l’atteint.
 Chaque carte devient une ligne, dans le même ordre que la pile, avec son type, la clé de sa tâche, son titre et son heure d’arrivée ; un point bleu signale une carte que tu n’as pas lue, et un point orange signale une carte dont l’équipier travaille en ce moment (il remplace le point bleu tandis que le titre reste vif et en gras).
 Appuie sur une ligne, ou va dessus avec ↑ et ↓ puis appuie sur Entrée, pour ouvrir sa carte.
-Le menu de la barre de titre de la liste fixe l’ordre : **Les plus urgentes d’abord**, **Les plus récentes d’abord** ou **Les plus anciennes d’abord**.
-La pile et ses numéros suivent le même ordre, et l’app retient ton choix.
 Une fois la carte répondue ou mise de côté, la liste revient avec la carte suivante sélectionnée ; Échap ou **Liste** dans le sélecteur y retourne sans répondre.
 Sous le pointeur, une ligne propose **Mettre de côté**, et une note propose aussi sa propre coche, pour la traiter sans l’ouvrir.
 Le moins en haut à droite de la barre de titre de la liste met toutes les cartes de côté d’un coup, comme ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows), pour libérer le milieu de la fenêtre.
@@ -198,9 +196,7 @@ Sur une décision, le travail qui attend cette décision reste en suspens jusqu�
 
 Quand un projet est sélectionné, **Mettre toutes les cartes de côté ou les ramener** ne ramène que les cartes de ce projet et celles de votre second ; choisissez **Tous les projets** pour ramener toutes les cartes mises de côté.
 
-Tant que des cartes sont mises de côté, leur nombre, comme **2 mises de côté**, s’affiche à côté du sélecteur de vues, et au-dessus de la zone de message quand aucune carte n’est ouverte.
-Appuyez dessus pour choisir la carte à ramener, ou sur **Tout ramener** ; dans la liste, les mêmes boutons sont en bas.
-Cliquer sur la tâche d’une carte dans Tâches la ramène aussi.
+Pour ramener une carte, appuyez sur **Ramener** sur sa ligne en bas de la liste, ou cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
 Vous pouvez désigner la carte avec vos propres mots, même une carte fermée, qui revient en lecture seule ; quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.

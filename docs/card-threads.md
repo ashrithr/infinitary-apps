@@ -141,16 +141,9 @@ The columns are `cards.awaiting` (migration 52) and `cards.sent_back_at` (migrat
 The optional declaration lives in `cards.holds_place` (migration 77); null means an ordinary arrival, and a revision without it removes it.
 The author's close-out clears the stamp: the answered card redraws in its place, unread unless it is the shown card.
 A captain reply's hold is pushed at once rather than in the core's 60 ms push window, so the window always sees the wait that the close-out ends, however fast the author answers.
-In the core's order bands sort by card priority; inside a band, cards about more urgent work come first, then the oldest creation time (`compareStack`, INF-11095).
+Bands sort by card priority; inside a band, cards about more urgent work come first, then the oldest creation time (`compareStack`, INF-11095).
 The urgency is the task rank of the work a card asks about (`stackRanks`, `src/core/orchestrator/stackRanks.ts`), 0 urgent to 3 low: a reviewer's finding card ranks by its builder (`reviewedTaskOf`), a first mate decision with no task by the most urgent task its newest emit named in `related` (`cardRelated`), a run card by its most urgent row's task, a host card several tasks share, such as a Secrets use card, by the most urgent task it lists (`TaskService.listedTasks`), and any other card by its own task; no task, or a task the record does not know, ranks normal (2), as the heavy-run line does.
-The core reads each rank from the task's row without composing its record (`rankRow`),
-so `compareStack` stays a pure function of what it is given,
-and no card carries its rank:
-the iPhone,
-the iPad and the phone widget keep the order the core sends,
-as do the window,
-the list view and the overlay unless the person sorts the cards by date (`docs/renderer.md`,
-"The cards' order").
+The core reads each rank from the task's row without composing its record (`rankRow`), so `compareStack` stays a pure function of what it is given, and no card carries its rank: the window, the list view, the overlay, the iPhone, the iPad and the phone widget keep the order the core sends.
 A task change that moves the order, such as a priority change, pushes the stack again, and one that leaves it pushes nothing, checked once after the current turn's changes are in (`StackOrder`; task writes are frequent, INF-6958).
 The shown card stays shown at its new place, since `reconcileStack` keeps it by id; a Not until return and the first-launch note take a card priority above every band (`topPriority`), so they stay on top whatever the ranks.
 A click resolves against the version on the stage.
@@ -273,11 +266,7 @@ The reads change nothing: the stack, the phone's stack and the holds themselves 
 Every surface moves a card with the same three moves, through the two requests the window's minus and its show already send, so none has a second path (INF-15559):
 
 - Put aside: `inf:cards:minimize` with `true`, from the window's minus, a phone, the call's voice, the first mate's `card-aside` and `infinitary-axi card aside <id>`.
-- Bring back:
-  `inf:cards:minimize` with `false`,
-  from the window's bring-back of one card or every card (`docs/renderer.md`,
-  "Bringing cards back") and `infinitary-axi card forward --all`,
-  once for each card whose place is `aside`.
+- Bring back: `inf:cards:minimize` with `false`, from the window's bring-back of one card or every card (`docs/renderer.md`, "Bringing cards back") and `infinitary-axi card forward --all`, once for each card whose place is `aside`.
 - Bring forward: `inf:cards:show`, from a phone, the call's voice for a card held for its close-out, the first mate's `show-card` and `infinitary-axi card forward <id>`, which brings the card to the front of the stack, from aside too; the window's own command search and the voice's go-to on a card the window draws, a row's automation card included, bring it forward in the window, a card put aside through the minus's request.
 
 The card service owns each move (`CardService.setMinimized` and `showOpenCard`); the requests keep their answers, so phones and older windows are unchanged.

@@ -4,17 +4,15 @@ import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
-import { SHOWN_ENTRY, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * The buttons that bring cards put aside back (the ask for a visible way back
- * beside the keyboard shortcut), from the keyboard: one card at a time and all
- * at once on the list's fold, and from the "N put aside" menu in the stack view
- * and on an empty stage. They follow the project focus as it moves
+ * The buttons on the list's fold that bring cards put aside back (the ask for a
+ * visible way back beside the keyboard shortcut), from the keyboard: one card
+ * at a time and all at once. They follow the project focus as it moves
  * (docs/project-focus.md, "Put every card aside or bring them back follows the
- * focus"): going from one project to another changes no card, yet the fold and
- * the menu then name the other project's cards, the ones Bring all back returns.
+ * focus"): going from one project to another changes no card, yet the fold then
+ * names the other project's cards, the ones Bring all back returns.
  */
 
 const WAITING = ["Pick the release window", "Compare the two launch plans"];
@@ -39,8 +37,6 @@ const titles = () =>
   );
 const litTitle = () =>
   list()?.querySelector('[role="option"][aria-selected="true"] [data-list-row-title]')?.textContent;
-const menu = () => document.querySelector<HTMLButtonElement>("[data-put-aside-menu] button");
-const shownTitle = () => document.querySelector(`${SHOWN_ENTRY} [data-card-title]`)?.textContent;
 
 /** What holds the keyboard, by its words and, for a row's button, the card it names. */
 function focused(): string {
@@ -113,36 +109,6 @@ test("cards put aside come back one at a time and all at once from buttons the k
   expect(document.activeElement?.getAttribute("role")).toBe("listbox");
   expect(list()?.querySelector("[data-card-list-aside]")).toBeNull();
 
-  // Section: with a card open, "1 put aside" beside the view switch holds the one put aside, and a pick shows it.
-  cards = cards.map((card) => (card.title === ASIDE[1] ? { ...card, minimized: true } : card));
-  bridge.push("inf:cards", cards);
-  await expect.poll(titles).toEqual([...WAITING, ASIDE[0], ASIDE[2]]);
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(shownTitle).toBe(WAITING[0]);
-  await stageAtRest();
-  await expect.poll(() => menu()?.textContent).toBe("1 put aside");
-  menu()?.focus();
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(focused).toBe("Bring all back");
-  await userEvent.keyboard("{ArrowDown}");
-  await expect.poll(focused).toContain(ASIDE[1]);
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(shownTitle).toBe(ASIDE[1]);
-  await stageAtRest();
-  expect(menu()).toBeNull();
-
-  // Section: on an empty stage the same menu brings back every card.
-  cards = cards.map((card) => ({ ...card, minimized: true }));
-  bridge.push("inf:cards", cards);
-  await expect.poll(() => menu()?.textContent).toBe("5 put aside");
-  menu()?.focus();
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(focused).toContain("Bring all back");
-  await userEvent.keyboard("{Enter}");
-  await expect.poll(titles).toEqual([...WAITING, ...ASIDE]);
-  expect(menu()).toBeNull();
-  await expect.poll(() => document.activeElement?.getAttribute("role")).toBe("listbox");
-
   // Section: another project in focus changes no card, yet the fold then counts that project's own.
   cards = cards.map((card) => (card.taskId ? { ...card, minimized: true } : card));
   bridge.push("inf:cards", cards);
@@ -152,24 +118,13 @@ test("cards put aside come back one at a time and all at once from buttons the k
   await focusOn(WEB);
   await expect.poll(foldCount).toBe("2 put aside");
 
-  // Section: on an empty stage the menu goes from one project's cards to the other's too.
-  cards = cards.filter((card) => card.minimized);
-  bridge.push("inf:cards", cards);
-  await expect.poll(() => menu()?.textContent).toBe("2 put aside");
-  await focusOn(APP);
-  await expect.poll(() => menu()?.textContent).toBe("1 put aside");
-
-  // Section: Bring all back returns the card the menu names, and leaves the other project's aside.
-  menu()?.focus();
-  await userEvent.keyboard("{Enter}");
-  const items = () => [...document.querySelectorAll('[role="menu"] [role="menuitem"]')];
-  await expect.poll(() => items().length).toBe(2);
-  expect(items()[1]?.textContent).toContain(ASIDE[0]);
+  // Section: Bring all back returns the cards the fold counts, and leaves the other project's aside.
+  part("[data-card-list-bring-all-back]")?.focus();
   await userEvent.keyboard("{Enter}");
   await expect
-    .poll(() => cards.filter((card) => !card.minimized).map((card) => card.title))
+    .poll(() => cards.filter((card) => card.minimized).map((card) => card.title))
     .toEqual([ASIDE[0]]);
-  await expect.poll(menu).toBeNull();
+  await expect.poll(foldCount).toBeUndefined();
 
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

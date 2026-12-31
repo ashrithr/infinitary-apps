@@ -1,7 +1,6 @@
-import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "./store";
-import { resetShell, settle, viewOfOlderHome } from "./storeTestKit";
+import { resetShell, settle } from "./storeTestKit";
 
 describe("appearance saves", () => {
   const SAVED = {
@@ -129,62 +128,6 @@ describe("appearance saves", () => {
     expect(useShellStore.getState().crewLabels).toBe("off");
     useShellStore.getState().applyAppearance({ ...SAVED, theme: "light" });
     expect(useShellStore.getState()).toMatchObject({ theme: "light", crewLabels: "model" });
-  });
-
-  // docs/view.md, "Out of reach in the window": a control pressed while the first mate is out of
-  // reach says why beside it until changes are on again, and one whose change had not left before a
-  // drop says it was not sent. The bug: a choice refused before its write began was told beside
-  // the setting written before it, or beside none.
-  describe("a choice that never left the window", () => {
-    const { thisMac: near } = viewOfOlderHome;
-    const away = { ...near, contact: "lost" as const };
-    // The link is one per worker, so a test that leaves it down would turn the next one's changes off.
-    afterEach(() => useShellStore.getState().applyThisMac(near));
-    const orderChosen = () => {
-      const { cardOrder, appearanceError } = useShellStore.getState();
-      return { cardOrder, appearanceError };
-    };
-
-    it("says why beside the card order when it is the first choice made, until the link is back", async () => {
-      const { sent } = arrange(async (appearance) => appearance);
-      useShellStore.getState().applyThisMac(near);
-      useShellStore.getState().applyThisMac(away);
-      useShellStore.getState().setCardOrder("newest");
-      expect(orderChosen()).toEqual({
-        cardOrder: "urgency",
-        appearanceError: {
-          choice: "cardOrder",
-          message: m.shellCardSearchWaitForComputer({ mac: near.name }),
-        },
-      });
-      useShellStore.getState().applyThisMac(near);
-      expect(orderChosen()).toEqual({ cardOrder: "urgency", appearanceError: null });
-      await settle();
-      expect(sent).toEqual([]);
-    });
-
-    it("says beside the card order that it was not sent, behind a theme the link took", async () => {
-      let lose!: (error: Error) => void;
-      const { sent } = arrange(
-        () =>
-          new Promise((_, reject) => {
-            lose = reject;
-          }),
-      );
-      useShellStore.getState().applyThisMac(near);
-      useShellStore.getState().setTheme("light");
-      useShellStore.getState().setCardOrder("newest");
-      await vi.waitFor(() => expect(lose).toBeDefined());
-      useShellStore.getState().applyThisMac(away);
-      lose(new Error("Could not save this setting: The connection was lost."));
-      await vi.waitFor(() =>
-        expect(orderChosen()).toEqual({
-          cardOrder: "urgency",
-          appearanceError: { choice: "cardOrder", message: m.settingsSaveNotSent() },
-        }),
-      );
-      expect(sent).toHaveLength(1);
-    });
   });
 
   // The bug: a reset kept the saver's look, so a voice move test's look reached the card

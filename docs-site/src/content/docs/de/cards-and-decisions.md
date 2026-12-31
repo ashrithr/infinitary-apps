@@ -11,7 +11,7 @@ Karten erscheinen in der Mitte des Fensters, über deinem ersten Offizier.
 
 Wenn mehr als eine Karte wartet, bilden sie einen Stapel, und du siehst jeweils eine.
 Eine neue Karte kommt an, ohne die zur Seite zu schieben, die du gerade liest.
-In der üblichen Reihenfolge, **Dringendste zuerst**, kommen unter Karten derselben Art die zu dringenderen Aufgaben zuerst, danach die ältesten; ändert sich die Priorität einer Aufgabe, ordnen sich die Karten neu, ohne die zu verschieben, die du gerade liest.
+Unter Karten derselben Art kommen die zu dringenderen Aufgaben zuerst, danach die ältesten; ändert sich die Priorität einer Aufgabe, ordnen sich die Karten neu, ohne die zu verschieben, die du gerade liest.
 
 - **Nächste Karte anzeigen**: ⇧⌘] (Ctrl+Shift+] unter Linux und Windows).
 - **Vorherige Karte anzeigen**: ⇧⌘[ (Ctrl+Shift+[ unter Linux und Windows).
@@ -44,8 +44,6 @@ Der Umschalter hat drei Teile, **Liste**, **Stapel** und **Unterhaltung**, und h
 In Ruhe zeigt er nur die Ansicht, in der du bist; die anderen beiden erscheinen, sobald der Zeiger oder die Tastatur ihn erreicht.
 Jede Karte wird zu einer Zeile, in derselben Reihenfolge wie der Stapel, mit ihrer Art, ihrem Aufgabenschlüssel, ihrem Titel und wann sie ankam; ein blauer Punkt markiert eine Karte, die du noch nicht gelesen hast, und ein orangefarbener Punkt eine, an der gerade ein Crewmitglied arbeitet (er ersetzt den blauen Punkt, während der Titel hell und fett bleibt).
 Drücke eine Zeile oder geh mit ↑ und ↓ zu ihr und drücke Enter, um ihre Karte zu öffnen.
-Das Menü in der Titelleiste der Liste legt die Reihenfolge fest: **Dringendste zuerst**, **Neueste zuerst** oder **Älteste zuerst**.
-Der Stapel und seine Nummern folgen derselben Reihenfolge, und die App merkt sich deine Wahl.
 Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mit der nächsten Karte ausgewählt; Esc oder **Liste** im Umschalter kehrt zurück, ohne zu antworten.
 Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zusätzlich ihr eigenes Häkchen, sodass du sie erledigen kannst, ohne sie zu öffnen.
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
@@ -198,9 +196,7 @@ Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, ang
 
 Ist ein Projekt ausgewählt, holt **Alle Karten beiseitelegen oder zurückholen** nur die Karten dieses Projekts und die deines ersten Offiziers zurück; wähl **Alle Projekte**, um jede beiseitegelegte Karte zurückzuholen.
 
-Solange Karten beiseitegelegt sind, steht ihre Anzahl, etwa **2 beiseitegelegt**, neben dem Ansichten-Umschalter, und über dem Nachrichtenfeld, wenn keine Karte offen ist.
-Drücke darauf, um die Karte zu wählen, die du zurückholen willst, oder **Alle zurückholen**; in der Liste stehen dieselben Knöpfe an ihrem Ende.
-Auch ein Klick auf die Aufgabe einer Karte in „Aufgaben“ holt sie zurück.
+Um eine Karte zurückzuholen, drücke **Zurückholen** in ihrer Zeile am Ende der Liste oder klick in „Aufgaben“ auf ihre Aufgabe.
 Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
 Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene, die dann nur zum Lesen zurückkommt; passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
 Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.

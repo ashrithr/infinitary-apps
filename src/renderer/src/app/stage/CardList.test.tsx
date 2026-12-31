@@ -1,9 +1,10 @@
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
-import { CardList, rowMark } from "./CardList";
+import { CardList, CardListHead, rowMark } from "./CardList";
 
 const sampleCard = (id: string, title: string): Card => ({
   id,
@@ -131,5 +132,23 @@ describe("CardList title bar", () => {
     expect(html.indexOf("data-card-list-put-all-aside")).toBeLessThan(
       html.indexOf('role="listbox"'),
     );
+  });
+
+  it("calls onPutAllAside once per click on the head minus without opening a row", () => {
+    const onPutAllAside = vi.fn();
+    const onOpen = vi.fn();
+    const head = CardListHead({
+      minimizeAllKeys: {
+        keys: "⌥⇧⌘M",
+        "aria-keyshortcuts": "Alt+Shift+Meta+M",
+        "data-key-command": "cards.minimize-all",
+      },
+      onPutAllAside,
+    }) as ReactElement<{ children: [ReactElement, ReactElement<{ onClick: () => void }>] }>;
+
+    const button = head.props.children[1];
+    button.props.onClick();
+    expect(onPutAllAside).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
   });
 });

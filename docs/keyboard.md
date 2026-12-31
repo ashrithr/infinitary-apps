@@ -391,21 +391,14 @@ The main process's own commands, the size keys, are never refused by the page.
 - `cards.view`, Switch between the card stack and the card list (⇧⌘U), changes `appearance.cardView` and closes the conversation (`docs/renderer.md`, "The list view").
 - `views.left` and `views.right`, Show the view on the left or on the right (⌥⌘← and ⌥⌘→), show the view beside the lit one in the stage's row, list, stack and conversation, as its segment of the view switch does, and do nothing past either end (`docs/renderer.md`, "The center views"); the list's segment, and so its step, leaves with fewer than two entries.
   In the conversation ↓ and ↑ on a card tile go to the next or the previous tile and Enter opens it (`docs/composer.md`, "The conversation").
-  The sort menu and the minus in the resting list's title bar are Tab stops before the listbox:
-  ↑,
-  ↓,
-  Home and End light a row,
-  Enter or Space opens it,
-  and Esc on an entry opened from it shows the list again;
-  the pager's commands light rows,
-  and `cards.minimize` and `cards.done` act on the lit row.
+  The resting list's title bar minus is a Tab stop before the listbox: ↑, ↓, Home and End light a row, Enter or Space opens it, and Esc on an entry opened from it shows the list again; the pager's commands light rows, and `cards.minimize` and `cards.done` act on the lit row.
   Its arrows go round past either end as the pager's do: ↓ on the last row lights the first, ↑ on the first lights the last, and any key given Move down or Move up, such as Vim's j and k, does the same; Home and End stop at the ends.
 - `cards.minimize`, Put card aside (⇧⌘M), puts a decision aside, reads a note or hides a window panel through its shared corner; it never ends work.
   On an ended card it presses Close, or puts the card aside while something on it is unsent (`docs/card-authoring.md`, "What you left on a card that ended").
 - `cards.minimize-all`, Put every card aside or bring them back (⌥⇧⌘M, INF-4002), puts every card in the stack aside in one move while a card is shown, each through its own corner as `cards.minimize` would, and lands focus in the main message.
   An ended card with something you have not sent is put aside too, never closed (`docs/card-authoring.md`, "What you left on a card that ended").
   On an empty stage it brings back every card put aside; cards the project focus holds back are neither put aside nor brought back.
-  The buttons that bring cards back are Tab stops, on the list's fold, beside the view switch and on an empty stage (`docs/renderer.md`, "Bringing cards back").
+  The buttons that bring cards back are Tab stops on the list's fold (`docs/renderer.md`, "Bringing cards back").
   It refuses while Settings is open, in a view with changes off, and when no card is shown or put aside.
   When the only cards put aside are ones the project focus holds back, its words say how many are put aside in other projects (#1690).
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.

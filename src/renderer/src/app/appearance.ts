@@ -5,7 +5,6 @@ import type { SavedOwnTheme } from "@shared/ownColorThemes";
 import type { OwnListRemoval } from "@shared/ownList";
 import {
   type Appearance,
-  type CardOrder,
   type CardView,
   type CrewGrouping,
   type CrewLabels,
@@ -23,7 +22,6 @@ import type { UsageWrappedSaved } from "@shared/wrappedPicture";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { SettingSave } from "../settings/settingSave";
 import { forgetConversationVisit } from "./conversationVisit";
-import { cardsReordered } from "./predictedCards";
 import { LIST_LEAST, sideBySide, stackOf } from "./stack";
 import { moveTo } from "./stackActions";
 import { columnChange } from "./stage/viewColumns";
@@ -69,8 +67,6 @@ export type AppearanceSlice = {
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
-  /** The order the open cards stand in (docs/renderer.md, "The cards' order"). */
-  cardOrder: CardOrder;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
   sideBySideViews: boolean;
   /**
@@ -112,8 +108,8 @@ export type AppearanceSlice = {
   /** Chooses one slot's font, or Infinitary's own for null. */
   setFont: (slot: FontSlot, family: string | null) => void;
   /**
-   * Why the last appearance choice was not saved, beside the control that made
-   * it, while the window shows the saved look again. The next choice clears it.
+   * Why the last appearance write was refused, beside the control that made
+   * it, while the window shows the saved look again. The next write clears it.
    */
   appearanceError: { choice: AppearanceChoice; message: string } | null;
   /** The core's saved look, pushed or read: the one way it reaches the window. */
@@ -131,7 +127,6 @@ export type AppearanceSlice = {
   setCrewLabels: (labels: CrewLabels) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
-  setCardOrder: (order: CardOrder) => void;
   setSideBySideViews: (on: boolean) => void;
   setPrivateDetailsShown: (shown: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
@@ -164,7 +159,6 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
     cardView: overlay || stackOnly ? "stack" : (appearance.cardView ?? "stack"),
-    cardOrder: appearance.cardOrder ?? "urgency",
     sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
     privateDetailsShown: appearance.privateDetailsShown ?? false,
     ambientMusic: appearance.ambientMusic ?? false,
@@ -223,10 +217,7 @@ function switchCardView(s: ShellState, cardView: CardView): Partial<ShellState> 
 export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
   let lookLoaded = false;
   let stackOnly = false;
-  /**
-   * The newest choice made, whether or not its write ever left: each is saved at a
-   * place of its own, so a refusal is told beside the control that was pressed.
-   */
+  /** The choice whose write is running, so a refusal is told beside its own control. */
   let appearanceChoice: AppearanceChoice | null = null;
 
   /**
@@ -240,9 +231,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     () => window.infinitary.settings.getAppearance(),
     (state) => {
       const s = get();
-      const message = appearanceChoice && state.errors?.[appearanceChoice];
       const appearanceError =
-        appearanceChoice && message ? { choice: appearanceChoice, message } : null;
+        state.error && appearanceChoice ? { choice: appearanceChoice, message: state.error } : null;
       const change: Partial<ShellState> = {
         ...(!state.saving && state.value ? lookOf(s, state.value, stackOnly) : {}),
         ...(appearanceError?.choice !== s.appearanceError?.choice ||
@@ -255,7 +245,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         // has no cardView difference, so it cannot close a later conversation.
         if (lookLoaded && change.cardView)
           Object.assign(change, switchCardView(s, change.cardView));
-        if (change.cardOrder) Object.assign(change, cardsReordered(s, change.cardOrder));
         lookLoaded = true;
       }
       if (Object.keys(change).length > 0) set(change);
@@ -276,8 +265,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     change: Partial<Appearance>,
     removal?: OwnListRemoval,
   ): void {
-    appearanceChoice = choice;
-    const write = async () => {
+    void appearanceSave.save(async () => {
+      appearanceChoice = choice;
       // Remove takes the item off the one list before this window's pick that
       // gave way is saved, so the save's answer never brings it back. A window
       // facing a first mate from before the one list keeps its own, which the
@@ -297,7 +286,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         crewLabels: s.crewLabels,
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
-        cardOrder: s.cardOrder,
         sideBySideViews: s.sideBySideViews,
         ...(s.privateDetailsShown ? { privateDetailsShown: true } : {}),
         ambientMusic: s.ambientMusic,
@@ -312,8 +300,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
       return window.infinitary.settings.setAppearance({ ...saved, ...change });
-    };
-    void appearanceSave.save(write, undefined, choice);
+    });
   }
 
   return {
@@ -330,7 +317,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
     cardView: "stack",
-    cardOrder: "urgency",
     sideBySideViews: true,
     privateDetailsShown: false,
     ambientMusic: false,
@@ -412,10 +398,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCardView: (cardView) => {
       set(switchCardView(get(), cardView));
       saveAppearance("cardView", { cardView });
-    },
-    setCardOrder: (cardOrder) => {
-      set(cardsReordered(get(), cardOrder));
-      saveAppearance("cardOrder", { cardOrder });
     },
     setSideBySideViews: (sideBySideViews) => {
       set({ sideBySideViews });

@@ -125,7 +125,6 @@ import {
   type ViewFacts,
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
-import { PutAsideMenu } from "./PutAsideMenu";
 import type { StackedCardProps } from "./StackedCard";
 import { useCardsPutAside } from "./useCardsPutAside";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
@@ -1590,8 +1589,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           nextKeys={nextKeys}
           newKeys={newKeys}
           viewSwitch={viewSwitch}
-          // The list's column folds the cards put aside at its own foot.
-          putAside={listPlace ? undefined : <PutAsideMenu />}
           pagerView={conversationOn ? "conversation" : listing ? "list" : "stack"}
         >
           {lines && card && !sideColumns && (

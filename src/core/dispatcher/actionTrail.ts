@@ -139,7 +139,7 @@ export function createActionTrail(
     }
     const computer =
       actor.window?.name ??
-      (name === "card-view" || name === "card-order"
+      (name === "card-view"
         ? (services.devices.names.own() ?? services.ownComputerName)
         : undefined);
     const text = `${ACTIONS[name].done(value)}${computer ? ` on ${computer}` : ""}`;

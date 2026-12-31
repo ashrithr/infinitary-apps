@@ -1,16 +1,10 @@
 import { showsStageGreeting } from "@shared/firstRun";
 import { memo, useCallback, useRef, useState } from "react";
-import { PAGER_GAP } from "../design/cards/CardStack";
-import { CARD_MAX_HEIGHT } from "../design/cards/ResponseCard";
-import { usePhoneLayout } from "../phone/phoneLayout";
 import { FirstRunGate, useGateUp } from "./FirstRunGate";
 import { useListening } from "./HomeMate";
-import { useCommandKeys } from "./keyHints";
 import { useCardUp } from "./LastTurn";
 import { StageGreeting } from "./StageGreeting";
 import { CardLayer } from "./stage/CardLayer";
-import { STAGE_TOP } from "./stage/entryView";
-import { PutAsideMenu } from "./stage/PutAsideMenu";
 import { useShellStore } from "./store";
 
 /**
@@ -29,7 +23,6 @@ export const HomeScreen = memo(function HomeScreen() {
   if (showCards && !layerUp) setLayerUp(true);
   const emptied = useCallback(() => setLayerUp(false), []);
   const listening = useListening();
-  const phone = usePhoneLayout();
   const screenLabel = showCards ? "Working" : listening ? "Listening" : "Null state"; // i18n-exempt: not shown, screen name for the design tools
   return (
     <div
@@ -39,29 +32,9 @@ export const HomeScreen = memo(function HomeScreen() {
       {!showCards && !greetingShown && <GateLayer open={gateUp} />}
       {greetingShown && <StageGreeting />}
       {(showCards || layerUp) && <CardLayer onEmptied={emptied} />}
-      {!showCards && !layerUp && !greetingShown && !gateUp && !phone && <PutAsideOnEmptyStage />}
     </div>
   );
 });
-
-/** With no card up, the cards put aside wait where a card's pager stands. */
-function PutAsideOnEmptyStage() {
-  const keys = useCommandKeys("cards.minimize-all");
-  return (
-    <div
-      style={{
-        position: "fixed",
-        left: "50%",
-        top: `calc(${STAGE_TOP} + ${CARD_MAX_HEIGHT} / 2 + ${PAGER_GAP}px)`,
-        transform: "translateX(-50%)",
-        // The empty stage lets the pointer through to what stands behind it.
-        pointerEvents: "auto",
-      }}
-    >
-      <PutAsideMenu keys={keys} />
-    </div>
-  );
-}
 
 /** Keeps the gate mounted through its dissolve after it closes. */
 function GateLayer({ open }: { open: boolean }) {

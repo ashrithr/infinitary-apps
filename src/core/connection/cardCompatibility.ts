@@ -51,8 +51,6 @@ export const CREW_GROUPING_NONE_UNREAD = "crewGroupingNone";
 export const CREW_LABELS = contractChange("crew-labels");
 /** The list view of the main stage in the look (`card-view.md`). */
 export const CARD_VIEW = contractChange("card-view");
-/** The order of the open cards in the look (`card-order.md`). */
-export const CARD_ORDER = contractChange("card-order");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 /** Personal details drawn in the open, in the look (`private-details-shown.md`). */

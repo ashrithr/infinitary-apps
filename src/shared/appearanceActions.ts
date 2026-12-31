@@ -6,9 +6,7 @@ import { choosableLanguages } from "./i18n/start";
 import type { KeyReminders } from "./keyReminders";
 import {
   type Appearance,
-  type CardOrder,
   type CrewLabels,
-  cardOrderSchema,
   cardViewSchema,
   crewGroupingSchema,
   crewLabelsOf,
@@ -19,7 +17,6 @@ import {
   washStrengthSchema,
 } from "./preferences";
 import {
-  cardOrderValue,
   cardViewValue,
   crewGroupingValue,
   crewLabelsValue,
@@ -38,13 +35,6 @@ const CREW_LABEL_DONE: Record<CrewLabels, string> = {
   short: "show short titles",
   off: "off",
 };
-
-/** The Activity words for each order of the open cards. */
-const CARD_ORDER_SAID = {
-  urgency: "settingsAppearanceCardsUrgent",
-  newest: "settingsAppearanceCardsNewest",
-  oldest: "settingsAppearanceCardsOldest",
-} as const satisfies Record<CardOrder, string>;
 
 /**
  * Settings → Appearance's lines past the theme and fonts, and Usage's unit:
@@ -143,27 +133,6 @@ export const appearanceLines = {
               v.view === "list"
                 ? saidPart("settingsAppearanceCardsList")
                 : saidPart("settingsAppearanceCardsStack"),
-          })
-        : undefined,
-  },
-  "card-order": {
-    fields: ["cardOrder"],
-    area: "appearance",
-    tier: "asked",
-    change: "inf:settings:appearance:set",
-    current: "inf:settings:appearance:get",
-    value: z.strictObject({ order: cardOrderSchema }),
-    // i18n-exempt: served to the first mate, a model, never shown
-    line: "The order the open cards stand in on the main screen, when asked: urgency, the most urgent first (the default), or by the date each card arrived, newest or oldest first; the same as the sort menu in the card list's title bar. The stack, its pager and the list all follow it, and the card being read stays in front. Each computer keeps its own order; use computer for the window the captain is using or names. It changes only how that window sorts the cards, never a card or a task's priority, and the iPhone and Android apps keep the most urgent first.",
-    toRequest: (v, current) => [{ ...(current as Appearance), cardOrder: v.order }],
-    readValue: cardOrderValue,
-    done: (v) => m[CARD_ORDER_SAID[v.order as CardOrder]](),
-    doneSaid: (v, { who, computer }) =>
-      computer
-        ? said("feedCardView", {
-            who,
-            computer,
-            view: saidPart(CARD_ORDER_SAID[v.order as CardOrder]),
           })
         : undefined,
   },

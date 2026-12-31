@@ -67,7 +67,6 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "crew-grouping": "window",
   "side-by-side-views": "window",
   "card-view": "window",
-  "card-order": "window",
   "ambient-music": "window",
   "ambient-own-style": "home",
   "ambient-away": "window",

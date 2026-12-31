@@ -7,7 +7,7 @@ The arrows' labels carry the keys that page the same way from anywhere in the wi
 The arrows go round past either end (INF-4541): while two or more entries are on the pager, neither is ever greyed out, › on the last entry shows the first and ‹ on the first shows the last.
 Going round is an arrow page: the card slides in from the arrow's side, and the page number slides the arrow's way (`turn`) at the press, so 20 → 1 by › slides as a step forward.
 An arrow that holds keyboard focus keeps it at either end.
-Cards stand by importance unless the person sorts them by date ("The list view"); only one is ever shown.
+Cards are prioritized by importance; only one is ever shown.
 The stack is as wide as the shown card (`ResponseCard.prompt.md`, widths): its peeks follow that card, while the stage pager occupies a stable lane below the maximum-height envelope, with separate room for the last turn above the input.
 A maximized card stands without peeks, and the pager and the view switch keep a 40 px lane of their own under it whenever either shows, a lone card's switch included (`ResponseCard.prompt.md`, "Maximize").
 Its optional `envelopeHeight` supplies that stage-only envelope.
@@ -15,7 +15,7 @@ In the card overlay (`docs/card-overlay.md`) the pager instead hangs 10px under 
 A replacement uses its final width immediately, with no width easing.
 
 A new card never steals the shown one - it lands on the stack unseen, and the pager says so: an `--accent` dot (6px, `--radius-pill`, ringed in `--bg-0`) on the arrow that leads to it, and one accent mono Badge "1 new" beside the pager, positioned outside the centred arrow group so the arrows never move under the pointer.
-While a new card other than the shown one is on the pager, the badge is a button (`onNew`, `newKeys`: `⌥⇧⌘]`): a press shows the first of them in the pager's order, and each later press the next, passing over the cards earlier presses left or showed, whether or not those sightings came back, and never going round to them again; once it has shown each, it comes back once to a card it passed before that card's body drew, and then the badge goes away (`newLeft` false), leaving the arrows' dots; it is a jump, one crossfade, and the page number changes at once.
+While a new card other than the shown one is on the pager, the badge is a button (`onNew`, `newKeys`: `⌥⇧⌘]`): a press shows the first of them in the pager's order, most important first, and each later press the next, passing over the cards earlier presses left or showed, whether or not those sightings came back, and never going round to them again; once it has shown each, it comes back once to a card it passed before that card's body drew, and then the badge goes away (`newLeft` false), leaving the arrows' dots; it is a jump, one crossfade, and the page number changes at once.
 A card the window reported seen reads as read at once, before the owner's mark comes back (the intent table's `seen`, `src/shared/intents.ts`), so quick presses walk on rather than back to a card already shown; a sighting the owner refuses makes the card new again.
 When the only new card is the shown one, its sighting not yet confirmed, the badge is a button too (`onSeeShown`), with the same look and no key of its own: a press sends that card's sighting at once, the press itself saying someone is there, and its rest label and description say "Mark this card as read"; Tab reaches it like any button.
 A dot sits on an arrow while a new card lies that way before the pager's end; going round lights no dot.
@@ -74,8 +74,8 @@ Peeks use the same solid surface at full opacity: depth comes from their offset 
 Each entry drawing owns its peeks, so they share its readiness, fade, movement and retirement; the pager's envelope paints no separate decoration.
 A closed drawing drops away immediately with its peeks even when its successor cannot draw yet.
 
-Unless the person sorts them by date, cards sort by priority; within each band, cards about more urgent tasks come first, then the oldest.
-Whenever the shown card leaves (close, Put aside, closing action, merge, withdrawal or task closure), reveal the first unread card in the order they stand in (the captain's FI3-711 rule), else the card after it, else at the last card the one before it (INF-3155), on the Mac, iPhone and iPad alike; a reply moves nothing.
+Cards sort by priority; within each band, cards about more urgent tasks come first, then the oldest.
+Whenever the shown card leaves (close, Put aside, closing action, merge, withdrawal or task closure), reveal the first unread card in that order (the captain's FI3-711 rule), else the card after it, else at the last card the one before it (INF-3155), on the Mac, iPhone and iPad alike; a reply moves nothing.
 A withdrawal of a card the user had seen moves nothing: the card stays in its place, ended, until the user closes it (`ResponseCard.prompt.md`).
 The initial stack restores unread cards from the card owner's saved seen observations, without an arrival pulse or a continuity jump.
 Paging alone clears only a legacy window-local mark; an exact-update mark remains until a foreground window draws it, and that window's sighting reads at once while the owner confirms it.
@@ -99,12 +99,6 @@ Cards held back by the project focus stay held back, not put aside.
 On an empty stage the same key brings back every card put aside to its place in the stack, with its picks and drafts; hidden panels stay hidden.
 A ⌥-click on any card's minus is the same put-aside move.
 
-Cards put aside are never out of sight: where the list's fold is not on screen, "N put aside" stands as a word that opens a menu (`components/core/RowMenu`, `word`).
-In the stack view it sits left of the view switch, `--space-2` from it and outside the pager's flow, so nothing moves when it comes or goes; on an empty stage it sits centred in the pager's place.
-The menu holds Bring all back, a separator, then each card put aside, newest first, its title with its task key at the end; a pick brings that card back and shows it.
-On an empty stage Bring all back shows the key that does the same there.
-With changes off its items are dim and Bring all back says why.
-
 ## Held back by the project focus
 
 While the window is focused on a project (`components/core/ProjectFocus`), cards about other projects' tasks are held back: they stay open but leave the stack, its pager count and new dot, with no marker of their own.
@@ -123,8 +117,7 @@ The view switch ("The view switch" below) changes it.
 On the resting list the pager's arrows and number give way to the count of cards in mono `--text-xs` `--fg-3`, drawn in the same cell so the switch and the New badge never move, and the New badge is a plain count.
 With one entry waiting both views show it open, and the switch offers no List segment.
 The list is one acrylic surface, the card's own (`--acrylic-bg`, `--acrylic-border`, `--radius-l`, `--acrylic-shadow`), 800 px wide, 1,040 px when cards open full or maximized, giving way to the docks as a lone card does.
-At its top sits a fixed 48 px head (`20 px` inline-start, `12 px` inline-end, matching `ResponseCard`'s head) over a 1 px `--line-1` hairline: "Open cards" on the left (`--text-md`, weight 500, `--fg-1`, `--tracking-display`, single line with ellipsis), the order the cards stand in as a word that opens a menu (`components/core/RowMenu`, `word`: Most urgent first, Newest first, Oldest first, one `chosen`), and a 32 px neutral `IconButton` minus on the right (the card corner's 16 px Lucide minus, labelled "Put every card aside" with rest words "Put every card aside each waits in Tasks, back when it changes" and the installed `cards.minimize-all` key).
-When the order chosen cannot be saved, the old one comes back and a 44 px line under the head says why (`--danger`, `--text-sm`, two lines at most, the whole text on rest) until the next choice.
+At its top sits a fixed 48 px head (`20 px` inline-start, `12 px` inline-end, matching `ResponseCard`'s head) over a 1 px `--line-1` hairline: "Open cards" on the left (`--text-md`, weight 500, `--fg-1`, `--tracking-display`, single line with ellipsis) and a 32 px neutral `IconButton` minus on the right (the card corner's 16 px Lucide minus, labelled "Put every card aside" with rest words "Put every card aside each waits in Tasks, back when it changes" and the installed `cards.minimize-all` key).
 The whole surface, its put-aside line included, grows no taller than 528 px, 60% of the window, or the room the stage gives a card, so on a short window it never reaches the pager under it; the rows scroll under the head.
 A row is 44 px: a 6 px dot (`StatusDot` tone `busy` in `--hot` while its task's crewmate is working, else `--accent` while new; resting on the orange dot shows "Crewmate working"), the kind chip as the card head draws it (in a column as wide as the widest chip, so keys and titles line up), the task key in mono `--fg-3` or "first mate" (in a column at least 72 px wide and as wide as the widest key drawn, so a first mate row's projects stay whole and every title starts in line; a card put aside draws no row while folded, so it widens nothing), the card's title (`--fg-1` and weight 500 when new, `--fg-2` once read, even while the orange dot replaces the blue one), and the time it arrived.
 The card's title is the row's one title: the task's stays out, so the row's width goes to the words the captain picks by, and the key still names the task.
@@ -134,6 +127,7 @@ A held view's row shows its own heading as its title, with no chip, new dot or t
 Cards put aside fold at the list's foot under one "N put aside" line and still show the orange working dot while their crewmate works; a press on one brings it back and opens it.
 At the line's end stands Bring all back, a small ghost Button, whether the fold is open or not.
 Each row put aside carries a 28 px Bring back icon button (Lucide `undo-2`) before its time, always drawn, which brings the card back among the rows above and leaves the list as it is.
+With changes off both are dim and say why.
 Open, they scroll past four rows, so the waiting rows above keep room.
 On a surface too short for the head, a waiting row, the line and four rows, such as the smallest window at Size 150%, the waiting rows keep one row and the line keeps one row under it, each scrolling the rest, so every row, waiting or put aside, can still be scrolled to and pressed.
 A card opened from the list stands alone: no peeks, the arrows again.

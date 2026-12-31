@@ -165,10 +165,6 @@ export function crewLabelsOf(
 export const cardViewSchema = z.enum(["stack", "list"]);
 export type CardView = z.infer<typeof cardViewSchema>;
 
-/** The order the open cards stand in, in the stack, its pager and the list (docs/renderer.md, "The cards' order"). */
-export const cardOrderSchema = z.enum(["urgency", "newest", "oldest"]);
-export type CardOrder = z.infer<typeof cardOrderSchema>;
-
 /** How the app looks. The default handles records written before the wash control existed. */
 export const appearanceSchema = z.strictObject({
   /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
@@ -234,13 +230,6 @@ export const appearanceSchema = z.strictObject({
    * row of its own, so an older build never meets it.
    */
   cardView: cardViewSchema.optional(),
-  /**
-   * The order the open cards stand in (docs/renderer.md, "The cards' order").
-   * Missing means most urgent first, on a fresh install and an older one. The
-   * core keeps it in a row of its own, written only for a date order, so an
-   * older build never meets it.
-   */
-  cardOrder: cardOrderSchema.optional(),
   /**
    * Whether a wide window shows the list, the card and the conversation side
    * by side as columns (docs/renderer.md, "Side-by-side views"). Missing means

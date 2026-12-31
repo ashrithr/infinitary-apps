@@ -11,7 +11,6 @@ import { giveToAnother, takeBack } from "../../tests/helpers/anothersFolders";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { SAMPLE_NOTES } from "../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { playSettingsWindow } from "../../tests/helpers/windowSettings";
 import { SETTLE_MS } from "./dispatcher/actionTrail";
 import { type Core, startCore } from "./index";
 import { actionValue, createAppTools } from "./pi/appTools";
@@ -846,52 +845,6 @@ describe("the trail a change leaves, driven through the core with no Electron in
       detach();
       list.mockRestore();
       setHours.mockRestore();
-    }
-  });
-
-  // The ask "sort the open cards by date", which the first mate can do for a named window as the
-  // list's sort menu does: a window that cannot sort refuses, and the order lands there alone.
-  it("sorts the named window's cards only when it can, leaving the captain's own choice quiet", async () => {
-    const appearance = () => core.dispatch("inf:settings:appearance:get", []);
-    const devices = vi
-      .spyOn(core.services.computers, "list")
-      .mockReturnValue([
-        { id: "studio", kind: "mac", name: "Studio", inReach: true } as DeviceView,
-      ]);
-    const change = createAppTools({
-      dispatch: core.dispatch,
-      actor: () => ({ kind: "firstmate", wake: "captain" }),
-    }).find((tool) => tool.name === "app_change");
-    if (!change) throw new Error("Missing app_change");
-    const home = await appearance();
-    const theirs = { appearance: home, sortsCards: false };
-    const window = playSettingsWindow(core, "studio", theirs);
-    const request = {
-      action: "card-order",
-      value: { order: "newest" },
-      evidence: "Sort my cards newest first on Studio.",
-      computer: "Studio",
-    };
-    const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");
-    const before = operations().length;
-    try {
-      expect((await change.run(request)).text).toMatch(/Studio.*update/);
-      expect(theirs.appearance).toEqual(home);
-      theirs.sortsCards = true;
-      const answer = await change.run(request);
-      expect(JSON.parse(answer.text).current).toEqual({ order: "newest" });
-      expect(theirs.appearance).toEqual({ ...home, cardOrder: "newest" });
-      expect(await appearance()).toEqual(home);
-      await core.dispatch("inf:settings:appearance:set", [{ ...home, cardOrder: "oldest" }]);
-      expect(
-        operations()
-          .slice(before)
-          .map((row) => row.title),
-      ).toEqual(["Cards sorted newest first on Studio"]);
-    } finally {
-      window.mockRestore();
-      devices.mockRestore();
-      await core.dispatch("inf:settings:appearance:set", [home]);
     }
   });
 });
