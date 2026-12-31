@@ -154,6 +154,8 @@ test("cards put aside come back from the buttons in the list", async ({}) => {
       await expect(fold(page).getByRole("button", { name: m.uiCardBringAllBack() })).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(titles(page)).toHaveText(EVERY);
+      // The first two rows were put aside, so the third is the one being read, and stays so.
+      await expect(litTitle(page)).toHaveText(GUIDE);
       await expect(fold(page)).toHaveCount(0);
       await expect.poll(() => asideAtCore(page)).toBe(0);
     });
@@ -163,7 +165,7 @@ test("cards put aside come back from the buttons in the list", async ({}) => {
       await pressWindowKey(app, "u", ["meta", "shift"]);
       await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
       await expect(list(page)).toHaveCount(0);
-      await expect(shownCard(page, PAYMENTS)).toBeVisible();
+      await expect(shownCard(page, GUIDE)).toBeVisible();
       await pressWindowKey(app, "u", ["meta", "shift"]);
       await expect(litView(page)).toHaveAttribute("data-card-view", "list");
       await expect(titles(page)).toHaveText(EVERY);
