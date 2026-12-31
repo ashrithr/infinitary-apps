@@ -90,6 +90,7 @@ const litTitle = (page: Page) =>
 const listSwitch = (page: Page) =>
   page.locator('[data-card-view-switch] [data-card-view="list"] button');
 const fold = (page: Page) => list(page).locator("[data-card-list-aside]");
+const litView = (page: Page) => page.locator("[data-card-view-switch] [data-lit]");
 
 /** How many cards the core itself holds put aside. */
 const asideAtCore = (page: Page) =>
@@ -136,18 +137,36 @@ test("cards put aside come back from the buttons in the list", async ({}) => {
       await expect(fold(page)).toHaveCount(0);
     });
 
-    await test.step("Bring all back on the fold returns every card while others are open", async () => {
+    await test.step("Bring all back returns every card from the fold's line while the fold is closed", async () => {
       await pressWindowKey(app, "m", ["meta", "shift"]);
       await expect(titles(page)).toHaveCount(6);
       await pressWindowKey(app, "m", ["meta", "shift"]);
       await expect(titles(page)).toHaveCount(5);
+      const line = fold(page).getByRole("button", { name: m.uiCardListAside({ count: 2 }) });
       await expect(list(page).getByRole("listbox")).toBeFocused();
       await page.keyboard.press("Tab");
+      await expect(line).toBeFocused();
+      // The fold opened above, and the list keeps it open for the cards put aside next.
+      await expect(line).toHaveAttribute("aria-expanded", "true");
+      await page.keyboard.press("Enter");
+      await expect(line).toHaveAttribute("aria-expanded", "false");
       await page.keyboard.press("Tab");
       await expect(fold(page).getByRole("button", { name: m.uiCardBringAllBack() })).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(titles(page)).toHaveText(EVERY);
+      await expect(fold(page)).toHaveCount(0);
       await expect.poll(() => asideAtCore(page)).toBe(0);
+    });
+
+    await test.step("the view key still goes from the list to the stack and back", async () => {
+      await expect(litView(page)).toHaveAttribute("data-card-view", "list");
+      await pressWindowKey(app, "u", ["meta", "shift"]);
+      await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
+      await expect(list(page)).toHaveCount(0);
+      await expect(shownCard(page, PAYMENTS)).toBeVisible();
+      await pressWindowKey(app, "u", ["meta", "shift"]);
+      await expect(litView(page)).toHaveAttribute("data-card-view", "list");
+      await expect(titles(page)).toHaveText(EVERY);
     });
 
     await test.step("the key still puts every card aside and brings them back", async () => {

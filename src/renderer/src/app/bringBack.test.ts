@@ -63,18 +63,20 @@ function* kindLists(most: number): Generator<Partial<Card>[]> {
 it("brings one card or every card back to its place, with the entry being read still in front", async () => {
   let cases = 0;
   for (const kinds of kindLists(MOST_CARDS)) {
-    const before = kinds.map((kind, index) => ready(`card-${index}`, kind));
-    const away = ids(before.filter((item) => item.minimized));
+    // Worked out from the kinds alone, so no list the window or the home holds can move it.
+    const listed = kinds.map((kind, index) => ({ id: `card-${index}`, aside: !!kind.minimized }));
+    const away = ids(listed.filter((item) => item.aside));
+    const cards = () => kinds.map((kind, index) => ready(`card-${index}`, kind));
     for (const records of [[], [RECORD]]) {
-      const reading = records.length + before.length - away.length;
+      const reading = records.length + kinds.length - away.length;
       for (const view of VIEWS)
         for (const viewBand of [1, 2] as const)
           for (let cardIndex = 0; cardIndex < reading; cardIndex++)
             for (const back of away.length > 0 ? [...away.map((id) => [id]), away] : []) {
               const said = JSON.stringify({ kinds, records, view, viewBand, cardIndex, back });
               resetShell();
-              home = before;
-              state().applyCards(before);
+              home = cards();
+              state().applyCards(cards());
               useShellStore.setState({ ...view, records, viewBand, cardIndex });
               const read = stackEntry(state())?.id;
               const rested = listRests(state());
@@ -86,9 +88,9 @@ it("brings one card or every card back to its place, with the entry being read s
               for (const lands of [false, true]) {
                 if (lands) {
                   await settle();
-                  state().applyCards(home);
+                  state().applyCards(structuredClone(home));
                 }
-                const open = before.filter((item) => !item.minimized || back.includes(item.id));
+                const open = listed.filter((item) => !item.aside || back.includes(item.id));
                 expect(ids(stackOf(state())).slice(records.length), said).toEqual(ids(open));
                 expect(stackEntry(state())?.id, said).toBe(read);
                 if (back !== away) expect(listRests(state()), said).toBe(rested);
