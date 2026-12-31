@@ -16,7 +16,7 @@ import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
-import { offWords } from "../../devices/viewWords";
+import { changesOff, changesOffWords, isView } from "../../devices/viewWords";
 import { endedUnsent } from "../cardDrafts";
 import type { CommandKeys } from "../keyHints";
 import { isHeldEntry, pagedIndex, panelCardTitle, type StackEntry } from "../stack";
@@ -180,7 +180,9 @@ export function CardList({
   onReturn,
   onBringAllBack,
 }: CardListProps) {
-  const off = useShellStore((s) => offWords(s.thisMac));
+  const off = useShellStore((s) =>
+    changesOff(s.thisMac) && isView(s.thisMac) ? changesOffWords(s.thisMac) : undefined,
+  );
   const listRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLDivElement>(null);
   const [asideOpen, setAsideOpen] = useState(false);
